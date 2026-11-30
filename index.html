@@ -287,14 +287,14 @@ const C = {
 };
 const host = location.hostname, hash = location.hash.slice(1);
 const MAP = [[/restaurant/,"restaurants"],[/(mechanic|autobody)/,"mechanics"],[/laundromat/,"laundromats"],[/bodega/,"bodegas"],[/conveniencestore/,"convenience"],[/barber/,"barbershops"],[/hairsalon/,"salons"],[/drycleaner/,"drycleaners"],[/motel/,"motels"],[/landlord/,"landlords"],[/farmer/,"farms"]];
-const key = C[hash] ? hash : ((MAP.find(([re]) => re.test(host)) || [0, "all"])[1]);
+let key = C[hash] ? hash : ((MAP.find(([re]) => re.test(host)) || [0, "all"])[1]);
 const set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
 function render(k){
  const c = C[k];
  set("k", c.k); set("h1", c.h); set("lede", c.lede); set("note", c.note); set("uses-h", c.uh);
  const u = document.getElementById("uses"); u.textContent = "";
  for (const [t, d] of c.uses){ const div = document.createElement("div"); div.className = "use"; const h = document.createElement("h3"); h.textContent = t; const p = document.createElement("p"); p.textContent = d; div.append(h, p); u.append(div); }
- const sel = document.getElementById("ind"); if (k !== "all") sel.value = k;
+ const sel = document.getElementById("ind"); sel.value = k !== "all" ? k : "other"; key = k;
 }
 render(key);
 addEventListener("hashchange", () => { const h = location.hash.slice(1); if (C[h]) render(h); });
