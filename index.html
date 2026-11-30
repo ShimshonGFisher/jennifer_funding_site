@@ -208,7 +208,7 @@ footer .wrap{display:grid;gap:12px}
   <h2>Let's see what we can do for you</h2>
   <p class="lede">Fill this in and a real person gets back to you, usually the same day. Prefer to talk? Reach Jennifer directly.</p>
   <div class="contact">
-   <a id="wa-apply" href="#apply"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg><span id="wa-text">WhatsApp: number coming soon</span></a>
+   <a id="wa-apply" href="#apply"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg><span id="wa-text">WhatsApp: +1 (917) 682-5285</span></a>
    <a href="mailto:jennifer@jenniferfunding.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>jennifer@jenniferfunding.com</a>
   </div>
  </div>
@@ -234,7 +234,7 @@ footer .wrap{display:grid;gap:12px}
 
 <script>
 {
-const WHATSAPP = ""; // digits only, e.g. 17185550123. Fill in Yonatan's number.
+const WHATSAPP = "19176825285";
 const C = {
  all:{k:"Family-owned. Real people.",h:"Growing, but the bank said no? We've got you.",lede:"You built this business with your own two hands. A credit score shouldn't decide what happens next. We look at how your business is doing today, and help you keep it moving.",note:"“If your business is growing, I want to help you keep going. Call me, I'll give it to you straight.”",uh:"What owners use it for",uses:[["New equipment","Replace what's broken or buy what helps you grow."],["A slow month","Cover payroll and rent while sales catch up."],["Your next location","Open the second spot you've been dreaming about."]]},
  restaurants:{k:"For restaurant owners",h:"Your kitchen is busy. Let's keep it that way.",lede:"Walk-in cooler died? Slow season coming? Ready for a second location? We help restaurant owners get cash fast, even when the bank says no.",note:"“I know what a quiet Tuesday does to a restaurant. If you're growing, I'm here to help you keep going.”",uh:"What restaurant owners use it for",uses:[["Kitchen equipment","Ovens, fryers, walk-ins. Replace it before it costs you a weekend."],["The slow season","Keep your staff paid while the tables fill back up."],["A second location","Build out the new spot without waiting on a bank."]]},
@@ -256,7 +256,7 @@ addEventListener("hashchange", () => { const h = location.hash.slice(1); if (C[h
 if (WHATSAPP){
  const msg = encodeURIComponent("Hi Jennifer, I'd like to see what my business qualifies for.");
  for (const id of ["wa-nav","wa-hero","wa-apply"]){ const a = document.getElementById(id); a.href = "https://wa.me/" + WHATSAPP + "?text=" + msg; a.target = "_blank"; a.rel = "noopener"; }
- set("wa-text", "WhatsApp: +" + WHATSAPP);
+ set("wa-text", "WhatsApp: +1 (917) 682-5285");
 }
 document.getElementById("yr").textContent = new Date().getFullYear();
 document.getElementById("f").addEventListener("submit", e => {
