@@ -107,6 +107,7 @@ input,select{font-family:inherit;font-size:16px;min-height:50px;padding:0 14px;b
 .msg{font-size:15px;border-radius:12px;padding:12px 14px;background:#F7EBDD;display:none}
 .msg.show{display:block}
 .form-note{font-size:13px;color:#4A5B70}
+.consent{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14px;line-height:1.45}.consent input{width:20px;height:20px;min-height:0;margin-top:2px;flex:none;accent-color:#176963}
 .contact{margin-top:28px;display:grid;gap:12px}
 .contact a{display:flex;gap:12px;align-items:center;text-decoration:none;font-weight:600}
 .contact svg{width:22px;height:22px;color:var(--apricot);flex:none}
@@ -125,6 +126,32 @@ footer .wrap{display:grid;gap:12px}
  nav .ghost{display:none}.mark{font-size:18px}
  .note{width:70%}.chip{top:4%}
 }
+
+/* chat widget */
+.cw-btn{position:fixed;right:20px;bottom:20px;z-index:20;width:64px;height:64px;border-radius:50%;border:0;padding:0;background:var(--navy);box-shadow:0 12px 30px -8px rgba(23,46,72,.55),0 0 0 4px rgba(23,105,99,.25);cursor:pointer;display:grid;place-items:center}
+.cw-btn img{width:56px;height:56px;border-radius:50%}
+.cw-btn .x{display:none;color:#fff;font-size:28px;line-height:1}
+.cw-btn.open img{display:none}.cw-btn.open .x{display:block}
+.cw-badge{position:absolute;top:0;right:0;width:18px;height:18px;border-radius:50%;background:#D9534F;color:#fff;font:700 11px/18px "Plus Jakarta Sans",sans-serif;text-align:center;border:2px solid #fff}
+.cw{position:fixed;right:20px;bottom:96px;z-index:20;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 120px));background:#FBF8F3;border-radius:20px;box-shadow:0 30px 70px -20px rgba(23,46,72,.55);display:none;flex-direction:column;overflow:hidden;border:1px solid #E8E1D6;color:#172E48}
+.cw.open{display:flex}
+.cw-h{display:flex;align-items:center;gap:12px;padding:16px 18px;background:#E3EFEC}
+.cw-h img{width:46px;height:46px;border-radius:50%;border:2px solid #fff}
+.cw-h b{display:block;font-size:15px;letter-spacing:.02em}.cw-h small{display:block;font-size:13px;color:#4A5B70}
+.cw-h .on{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2BB673;margin-right:6px}
+.cw-h button{margin-left:auto;background:none;border:0;font-size:22px;color:#4A5B70;cursor:pointer;width:36px;height:36px}
+.cw-m{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.cw-b{max-width:85%;padding:11px 14px;border-radius:16px;font-size:15px;line-height:1.5;white-space:pre-wrap}
+.cw-b.a{background:#fff;border:1px solid #E8E1D6;align-self:flex-start;border-bottom-left-radius:6px}
+.cw-b.u{background:#176963;color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.cw-b.t{color:#4A5B70;font-style:italic;background:none;border:0;padding:4px 2px}
+.cw-q{display:flex;flex-wrap:wrap;gap:8px}
+.cw-q button{border:1.5px solid #172E48;background:#fff;color:#172E48;border-radius:999px;padding:8px 14px;font:500 14px "Plus Jakarta Sans",sans-serif;cursor:pointer}
+.cw-f{display:flex;gap:10px;padding:12px;border-top:1px solid #E8E1D6;background:#fff}
+.cw-f input{flex:1;min-height:46px;border-radius:999px;border:0;background:#2B3A4D;color:#fff;padding:0 18px;font:16px "Plus Jakarta Sans",sans-serif}
+.cw-f input::placeholder{color:#B7C3CE}
+.cw-f button{width:46px;height:46px;border-radius:50%;border:0;background:#172E48;color:#fff;cursor:pointer;display:grid;place-items:center;flex:none}
+@media(max-width:600px){.cw{right:12px;bottom:88px}.cw-btn{right:14px;bottom:14px}}
 </style>
 </head>
 <body>
@@ -212,17 +239,19 @@ footer .wrap{display:grid;gap:12px}
    <a href="mailto:jennifer@jenniferfunding.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>jennifer@jenniferfunding.com</a>
   </div>
  </div>
- <form id="f" novalidate>
+ <form id="f" novalidate style="position:relative">
   <div class="row"><label>Your name<input id="name" autocomplete="name" required></label><label>Business name<input id="biz" autocomplete="organization" required></label></div>
   <div class="row"><label>Phone<input id="phone" type="tel" autocomplete="tel" inputmode="tel" required></label><label>Email<input id="email" type="email" autocomplete="email"></label></div>
   <div class="row">
-   <label>Type of business<select id="ind"><option value="restaurants">Restaurant</option><option value="mechanics">Mechanic / auto body</option><option value="laundromats">Laundromat</option><option value="other">Other</option></select></label>
+   <label>Type of business<select id="ind"><option value="other">Choose one</option><option value="restaurants">Restaurant</option><option value="mechanics">Mechanic / auto body</option><option value="laundromats">Laundromat</option><option value="bodegas">Bodega</option><option value="convenience">Convenience store</option><option value="barbershops">Barbershop</option><option value="salons">Hair salon</option><option value="drycleaners">Dry cleaner</option><option value="motels">Motel</option><option value="landlords">Landlord</option><option value="farms">Farm</option><option value="other">Other</option></select></label>
    <label>Monthly sales<select id="sales"><option>Under $10,000</option><option>$10,000 to $25,000</option><option>$25,000 to $50,000</option><option>$50,000 to $100,000</option><option>Over $100,000</option></select></label>
   </div>
   <label>How much would help?<select id="amt"><option>$10,000 to $25,000</option><option>$25,000 to $50,000</option><option>$50,000 to $100,000</option><option>$100,000 to $250,000</option><option>$250,000+</option></select></label>
   <button class="btn main" type="submit">See what I qualify for</button>
   <p class="msg" id="msg" role="status"></p>
-  <p class="form-note">Checking costs nothing. By submitting, you agree we may contact you about your request by phone, text, WhatsApp or email.</p>
+  <label class="consent"><input type="checkbox" id="consent"> <span id="consent-text">I agree Jennifer Funding may contact me about my request by phone, text, WhatsApp or email.</span></label>
+  <input id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+  <p class="form-note">Checking costs nothing. Reply STOP to any text to opt out.</p>
  </form>
 </div></section>
 
@@ -232,17 +261,33 @@ footer .wrap{display:grid;gap:12px}
  <div>&copy; <span id="yr"></span> Jennifer Funding. All rights reserved.</div>
 </div></footer>
 
+<button class="cw-btn" id="cw-btn" aria-label="Chat with Jennifer"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCABgAGADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD67ozSE0VZkFYPjPxTpnhbSZL+/fO0YWMH5nbsBU3inxFpvh3TJb6/mCrGpIXuTXzJ408Zv4m1X+0byItZo2LWGQkhznj5R1/Hr0xxSbsUlcv+KviR4o8U3TxwGWCyZtq21sAFI/25Dx+X61mSeGbm5s/Nu9T02zYgN+/2gr7BgAc/SqGn3GqapfxQWqGKST5IiVG1c/3QP8981teIdR0jwSVtDBDrOvsm+4kuCzRwegAAJP48CoLMjVx4h0qMlpYdQ0+ZAvmWkxxkc/P0/E1r+D/Gmq6PtnsNbuQFH7y3Cq8Az2O4jJ+nNO8J+INQ8RF7bUvDNvHHOdqyQxBfvZAJwBlfY81vaHa6F4Rj8nVgA7NktkIgH1I/l70hno3gL4paLr7LZXd9FBfbtmGQorN7Z6V6KpzXz54k8N6F4ntDq/ha5ga6Qc7Jc5PXDfxDJ4DdB7V2nwP8W3OpWDaLrDMl/anywJPvMBnB/Qgj1HvVpkOPY9RzRSUA1RAVFdzC3tZJiM7FJA9T2FS1xPxX1VNO8NahdTEtHbxKYoAcefKzEKD6gYzj86GNHjPx98YWV1frpEN6l3HCc3RhbIeTn5c9Ao/z1ryzT7h7i6N7dEbAPkToqr6fl+n1qCS1n1DVZJJnDsWL3M2PljHXAHr7e1dn4C8MLqupxXd7E8el27Btjf8ALU54X39TWZodh4U0mXSfDq+JbxQt3cr/AKMH4K54QAdh3x9PStXwJ8OdOnkk1zV42vL65fzcyEkLnoAPpWbrevnxT4ot7CxUDT7BtkZX7jv0LfQfdH0J9K9h0pUS2jRVIUKAMcUAFno9rbRhIbeKMDkAKBVDxDodlfWjwXMKsHHUcMPfNdBGfmG1fxNV9SMUcZkuZo448cs7BQPxJoA8Nn02fwn4osxGGgWeTbHKvCFh1UjsGHGOmelL431j/hG/H9rrunDbFcRRzT7OVJBIJ/Tn8K7vxva2ur6G81rJFc+Wm9HiYNyOeMfnXlcsC6xDDp91doxwXs5EkAZMno3t6Hp1zjNIZ9PeGdXtdd0O11SzlWSKdAcqc4PcVpV84fD7xLq/gfVorO/i3afI4S48vhTk48zb/CRxnHBr6MhljmhSWJg8bjcrDuK0TuZtWHV4P+0H4itY5YbEJ5gn+ZQZCPlHVx6DOee5A9DXs/ie7Wx8P3107bVjhJJ9BXxr4yv9S8UeKJNQunKG8kEcKEY2xjp/wELjilJhFBHqNtJauYdO+zWMDDdOW/1jdQOQcn8K2bnWr1rKGziJj/dl5VTgIDwsY9STgsSc9R61Xh0efxBc2+naTEx0u04+RTlyOpJOBknr1/CpL+3WDUotJt5UN07fPg7thwcknoWxkDHC/WoLOq+HNrqEAL6VpJ1KWAESyNKIo1cgcZPU4xwPWu80rxV4nt7wxax4U+w2q/enin8wp7kY6VyVzofiL+xrTR9BupdPs3IN1cg7XCEZIRuoLE9ewq/4S+HA0nE41i/vbpz+9nDMvAzkFmPzdeTjPHagZ6ZDdy3FkbuJw0ajfuByCK8b8W6npWm+IItS1Kz1LxPeuwIhM2La3JJ2g8EdumK9K8LqLMXOmKcRHLRpuyAD71PFpFuZxdJuifuY415+pxz+NAHL+FfEUXiG5Uz+HLjQ7lVDJuQbJVI6BlGGx3B5FeX+K/Bl6PHctlDETpbuZ2j3YwCMkg9VH09K+jhAyQGRmdz05x/QVwXjDQmvtbttQhyHhQ+ac4UxjJOf8PegDxTw14hll1e78J6pOXjEslrZXEjEtE3RVJPJUjj2r7D8JRmHwxpsRkMhS2RSx7kDB/Wvhay0+S81hLqMttlncu/cNkkMfrX2h8Kb6W98KQNIWbaAQx7g1USZbGh4/wBNn1fwdqWnW+fNmiwAOrAEEj8QCK+UPGsJi8dalHZxrJbRtthL8IqEAktzxjp2719h6hNcQQGS3gSZh0VmIH6A18sfEa2ubjxLqNpIiq7+Zd3LqCBIc8KO+BnOKchROE1b4ganaQtY6betb26kxy3KIF8w9wg7KPfk57CpvDDXcWv2VxHmddgnmbOTsJx16k4Oa5XxBpZaGaQRlIYW2A4645J/E5rvvgBqVtOl3o+pxo0qxtPBK7quFXJYAnuMnAHWoKPoHw1eCWGJlK7cAjA4xXR3dxDFal/mcngIvVj6V5j4MvYdQ017nRLlLi3jlkjTaeG2t/hXUONXgH2t7d7uMIDBFC6gk/xZLEDI7DPegZVi16y07VwL0ztJKmJFELBITk8bsY/WtiG5m1OfzbKGSC1IylysvJI7Be4+tcx/wl1/9rWBfD8tpLnCm+ZQD78HGPxrSlu/Et6oSGe2gcnCw22HP1PUAfjQBotq91byraX6OrudscoQ7HP16A+xrI8Z69Y6HpIuNWma0jvfMthKIzJtbYcDA9SK6HRNJaygEt9dTXt1ndJLK2RnnAAGAAPYV5v+0vKjeHtI0yNRJdXF+JEX2VTn9WAoA4T4f6Ct7b2lsu5Q86RO/XaCcgj36ivrHw7pkWk6ZFZwx+XHGioq+gAwPxryX4LeHIGlh/fCVbVY5JWA6sAQB9Mkn8K9sq4oiTEPA5OK8r8feHLaHUrDVfszGaIywXJxlXiPKt9ccfpXp95CJ7WSEsVDrjI7e9eCfFvVdZ0+STT7vX5r6xhUO0aRhMr95Q79zjB9elEhROA8Y+HI7TwpeSSFXlmuPKiZeQ2QMHH4V5y+jmSwuedkiKGLEY2nOCPp0/OtrxF4j1LXLeGDJcQzyONmQA3G3aB6cj8at67cpZaLHBPt/tG+Kb4xwVG7OCB3zj6AH1qDQ1P2bPEUmia1faDeNstpP9IjLfwOPlb8DxX0ilxGbYvbgNC3zFAc49x7V8teDbdtP8Z2GqSj9zMfs7tjoSDkfXBBr21dO1SyBn0a7ZO7QsNyN+Hb8KAO6jghlAkQo6Nydyg1dtNPSBS8QRCeoVAoP5da8+0vX9YS52fYVck42q2Bnv2rprPUNa1CRUWzjtU5zI7ljx6CgC94h1ez0bT5Ly8crDBG0sm0ZO1Rk8V8r+KvHN14s8WnXLi3P2aJCllaZ5RBk5J9SeuPpXtfxkf7H4C1iSR3kkuVW2DHkhWYA/QYzXz1ottJp17bw3kDeXOrIjKMEZxgjPB/kckUCPcfhTrGqeHdQn1GaRZ7G9WNJ9qF/KIUFSAOQMHA7fiK990fUIdStvPty7Rn+MoVB+gPNeMfA/QNce3e4tb2K1tF2I8UsPmAAruBXnGf8RXuFtEYYEjLlyo5Y9T71cSZEhGeMV4T8cvCkv2O8Eeq2UUVxKZo0mkIlJKBTHtAJYcAg44xXR6j4m1a6kMU1+8bsAfIt12bQfU9f1rKltPOZpZyrt6sdxP1J/wpN3BKx4FHb+IbS5g0+3sYrXzztEsagycAnBPc496BpM8N0txLZyXl2TlFOTz2LHoPoK9hvdMsxqUc8OEaIPLgDI+7t4/E1Nf2AePZGpwuAQP89ako5z4a6F9ov7nRdSYbbuJJhJj7ki5+dfTBI/CvUNASe0ZtPvBsuLY7Wz/EOxHqp7VxmkSxWWtWV88gUIwSQ4xhW4/n/KvV7vTzqECzIdl7bj5W/vr/AHT7UwM6XTYlvY7yIBGbgr2zVuCJ4hkMo455pthJI6PBKjKw5AYcgjtSLIDh1AAx3oA4/wCJ7qr6LpoYZuJ2JVhkPhehHcHNJ4d+HHhCa+t5bt7oMr7bZGlzDE/Uqn91uuP8RTfi9p8t9ZtPDIUnsts0DL1Vxz/Kug8IxJqehRrNkQ3MWJMnB3NyGHuOKEDPQdNsbTTbNLSxt0ggQYVEFWa4PQvFdzpd2+ieIQ0jwHYlyoyWHVSw7gjofrXbWl1b3cIltpklQjIKmrTM2j//2Q==" alt=""><span class="x">&times;</span><span class="cw-badge" id="cw-badge">1</span></button>
+<div class="cw" id="cw" role="dialog" aria-label="Chat with Jennifer">
+ <div class="cw-h"><img src="data:image/jpeg;base64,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" alt=""><div><b>Jennifer Funding</b><small>Jennifer's assistant</small><small><i class="on"></i>Online now</small></div><button id="cw-x" aria-label="Close chat">&times;</button></div>
+ <div class="cw-m" id="cw-m"></div>
+ <form class="cw-f" id="cw-f"><input id="cw-i" placeholder="Ask Jennifer anything..." autocomplete="off" maxlength="600"><button aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button></form>
+</div>
+
 <script>
 {
 const WHATSAPP = "19176825285";
 const C = {
- all:{k:"Family-owned. Real people.",h:"Growing, but the bank said no? We've got you.",lede:"You built this business with your own two hands. A credit score shouldn't decide what happens next. We look at how your business is doing today, and help you keep it moving.",note:"“If your business is growing, I want to help you keep going. Call me, I'll give it to you straight.”",uh:"What owners use it for",uses:[["New equipment","Replace what's broken or buy what helps you grow."],["A slow month","Cover payroll and rent while sales catch up."],["Your next location","Open the second spot you've been dreaming about."]]},
- restaurants:{k:"For restaurant owners",h:"Your kitchen is busy. Let's keep it that way.",lede:"Walk-in cooler died? Slow season coming? Ready for a second location? We help restaurant owners get cash fast, even when the bank says no.",note:"“I know what a quiet Tuesday does to a restaurant. If you're growing, I'm here to help you keep going.”",uh:"What restaurant owners use it for",uses:[["Kitchen equipment","Ovens, fryers, walk-ins. Replace it before it costs you a weekend."],["The slow season","Keep your staff paid while the tables fill back up."],["A second location","Build out the new spot without waiting on a bank."]]},
- mechanics:{k:"For mechanics and auto body shops",h:"More bays, more cars, more money. We'll help you get there.",lede:"New lift, new diagnostic tools, a bigger shop. We help mechanics and auto body owners get cash fast, even when the bank says no.",note:"“Your shop fixes everyone else's problems. Let me help you with yours.”",uh:"What shop owners use it for",uses:[["Lifts and tools","New lifts, scanners and equipment to take on more work."],["Parts and payroll","Stock up and keep your techs paid between insurance checks."],["Another bay or shop","Expand when the work is there, not when the bank says so."]]},
- laundromats:{k:"For laundromat owners",h:"New machines, full machines. We've got you.",lede:"Machines break, and new ones aren't cheap. We help laundromat owners get cash fast for repairs, upgrades and new stores, even when the bank says no.",note:"“Every machine that's down is money walking out the door. Let's get you running again.”",uh:"What laundromat owners use it for",uses:[["New washers and dryers","Upgrade to machines that earn more and break less."],["Repairs, fast","Get broken machines back in service this week."],["A second store","Grow into the next neighborhood."]]}
+ all:{k:"Family-owned. Real people.",h:"Growing, but the bank said no? We've got you.",lede:"You built this business with your own two hands. A credit score shouldn't decide what happens next. We look at how your business is doing today, and help you keep it moving.",note:"\u201CIf your business is growing, I want to help you keep going. Call me, I'll give it to you straight.\u201D",uh:"What owners use it for",uses:[["New equipment","Replace what's broken or buy what helps you grow."],["A slow month","Cover payroll and rent while sales catch up."],["Your next location","Open the second spot you've been dreaming about."]]},
+ restaurants:{k:"For restaurant owners",h:"Your kitchen is busy. Let's keep it that way.",lede:"Walk-in cooler died? Slow season coming? Ready for a second location? We help restaurant owners get cash fast, even when the bank says no.",note:"\u201CI know what a quiet Tuesday does to a restaurant. If you're growing, I'm here to help you keep going.\u201D",uh:"What restaurant owners use it for",uses:[["Kitchen equipment","Ovens, fryers, walk-ins. Replace it before it costs you a weekend."],["The slow season","Keep your staff paid while the tables fill back up."],["A second location","Build out the new spot without waiting on a bank."]]},
+ mechanics:{k:"For mechanics and auto body shops",h:"More bays, more cars, more money. We'll help you get there.",lede:"New lift, new diagnostic tools, a bigger shop. We help mechanics and auto body owners get cash fast, even when the bank says no.",note:"\u201CYour shop fixes everyone else's problems. Let me help you with yours.\u201D",uh:"What shop owners use it for",uses:[["Lifts and tools","New lifts, scanners and equipment to take on more work."],["Parts and payroll","Stock up and keep your techs paid between insurance checks."],["Another bay or shop","Expand when the work is there, not when the bank says so."]]},
+ laundromats:{k:"For laundromat owners",h:"New machines, full machines. We've got you.",lede:"Machines break, and new ones aren't cheap. We help laundromat owners get cash fast for repairs, upgrades and new stores, even when the bank says no.",note:"\u201CEvery machine that's down is money walking out the door. Let's get you running again.\u201D",uh:"What laundromat owners use it for",uses:[["New washers and dryers","Upgrade to machines that earn more and break less."],["Repairs, fast","Get broken machines back in service this week."],["A second store","Grow into the next neighborhood."]]},
+ bodegas:{k:"For bodega owners",h:"You keep the neighborhood running. We'll keep you stocked.",lede:"Shelves to fill, a cooler on its last legs, rent due Friday. We help bodega owners get cash fast, even when the bank says no.",note:"\u201CYou open early and close late for everyone else. Let me help you for a change.\u201D",uh:"What bodega owners use it for",uses:[["Inventory","Stock up when the price is right, not when cash allows."],["Coolers and repairs","Fix or replace equipment before it spoils the stock."],["A second store","Open the next corner when the chance comes."]]},
+ convenience:{k:"For convenience store owners",h:"Full shelves, open doors. We've got you.",lede:"Inventory, coolers, a remodel or a second store. We help convenience store owners get cash fast, even when the bank says no.",note:"\u201CA store that's always open deserves help that's always there.\u201D",uh:"What store owners use it for",uses:[["Inventory","Buy in bulk and keep every shelf full."],["Equipment","Coolers, registers, security cameras."],["Remodel or expand","Freshen up the store or open another one."]]},
+ barbershops:{k:"For barbershop owners",h:"Every chair full. Let's add a few more.",lede:"New chairs, a better location, a second shop. We help barbershop owners get cash fast, even when the bank says no.",note:"\u201CYou built a place people come back to. Let me help you grow it.\u201D",uh:"What barbershop owners use it for",uses:[["More chairs","Add stations and bring on more barbers."],["A fresh look","Remodel the shop your clients love."],["A second shop","Open in the next neighborhood."]]},
+ salons:{k:"For hair salon owners",h:"Your clients love you. Let's give them more of you.",lede:"New stations, product stock, a remodel or a second salon. We help salon owners get cash fast, even when the bank says no.",note:"\u201CYou make people feel good every day. Let me do the same for you.\u201D",uh:"What salon owners use it for",uses:[["Stations and chairs","Add space for more stylists."],["Product and supplies","Stock up on what your clients ask for."],["Remodel or expand","Refresh the salon or open another."]]},
+ drycleaners:{k:"For dry cleaner owners",h:"Pressed, cleaned and ready to grow.",lede:"Machines, a delivery van, a second drop-off spot. We help dry cleaner owners get cash fast, even when the bank says no.",note:"\u201CWhen a machine goes down, the whole week backs up. Let's fix that fast.\u201D",uh:"What dry cleaner owners use it for",uses:[["Machines","Replace or upgrade presses and cleaning machines."],["Pickup and delivery","Add a van and reach more customers."],["More drop-off spots","Open a second location."]]},
+ motels:{k:"For motel owners",h:"More rooms ready, more guests through the door.",lede:"Renovations, repairs and the slow season. We help motel owners get cash fast, even when the bank says no.",note:"\u201CA room that's out of order is money you can't get back. Let's get it ready.\u201D",uh:"What motel owners use it for",uses:[["Room renovations","Refresh rooms so guests book again."],["Repairs","HVAC, roofs, plumbing, before the busy season."],["The slow months","Cover costs until the guests come back."]]},
+ landlords:{k:"For landlords",h:"Fix it, fill it, grow it.",lede:"Repairs, turnovers between tenants, upgrades that raise the rent. We help landlords get cash fast, even when the bank says no.",note:"\u201CAn empty unit costs you every day. Let's get it rented.\u201D",uh:"What landlords use it for",uses:[["Repairs","Fix what tenants need, fast."],["Turnovers","Get empty units ready to rent."],["Upgrades","Improvements that raise the rent."]]},
+ farms:{k:"For farmers",h:"Between planting and harvest, we've got you.",lede:"Equipment, seed, feed and the long wait for harvest money. We help farmers get cash fast, even when the bank says no.",note:"\u201CYou work the land from sunrise. Let me help with the part the bank won't.\u201D",uh:"What farmers use it for",uses:[["Equipment","Repair or replace what keeps the farm running."],["Seed, feed and supplies","Buy what you need before the season."],["Bridge to harvest","Cover costs while you wait to get paid."]]}
 };
 const host = location.hostname, hash = location.hash.slice(1);
-const key = C[hash] ? hash : /restaurant/.test(host) ? "restaurants" : /(mechanic|autobody)/.test(host) ? "mechanics" : /laundromat/.test(host) ? "laundromats" : "all";
+const MAP = [[/restaurant/,"restaurants"],[/(mechanic|autobody)/,"mechanics"],[/laundromat/,"laundromats"],[/bodega/,"bodegas"],[/conveniencestore/,"convenience"],[/barber/,"barbershops"],[/hairsalon/,"salons"],[/drycleaner/,"drycleaners"],[/motel/,"motels"],[/landlord/,"landlords"],[/farmer/,"farms"]];
+const key = C[hash] ? hash : ((MAP.find(([re]) => re.test(host)) || [0, "all"])[1]);
 const set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
 function render(k){
  const c = C[k];
@@ -259,13 +304,53 @@ if (WHATSAPP){
  set("wa-text", "WhatsApp: +1 (917) 682-5285");
 }
 document.getElementById("yr").textContent = new Date().getFullYear();
-document.getElementById("f").addEventListener("submit", e => {
+const API = "https://goose-fund-flow.base44.app/functions/";
+const $ = id => document.getElementById(id);
+$("f").addEventListener("submit", async e => {
  e.preventDefault();
- const m = document.getElementById("msg");
- const need = ["name","biz","phone"].filter(id => !document.getElementById(id).value.trim());
+ const m = $("msg"), btn = e.submitter || $("f").querySelector("button");
  m.classList.add("show");
- m.textContent = need.length ? "Please fill in your name, business name and phone." : "Preview only: this form isn't connected yet, so nothing was sent. It will go live once we hook it up.";
+ const need = ["name","biz","phone"].filter(id => !$(id).value.trim());
+ if (need.length){ m.textContent = "Please fill in your name, business name and phone."; return; }
+ if (!$("consent").checked){ m.textContent = "Please tick the box so we're allowed to contact you."; return; }
+ btn.disabled = true; m.textContent = "Sending...";
+ try {
+  const r = await fetch(API + "jenniferLead", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
+   full_name:$("name").value, business_name:$("biz").value, phone:$("phone").value, email:$("email").value,
+   industry:$("ind").value, monthly_sales:$("sales").value, amount_range:$("amt").value, channel:"form",
+   source_domain:location.hostname, source_page:key, contact_consent:true, consent_text:$("consent-text").textContent, website:$("website").value })});
+  const d = await r.json().catch(() => ({}));
+  if (r.ok && d.ok){ m.textContent = "Thank you! A real person will reach out soon, usually the same day. Want to talk now? WhatsApp +1 (917) 682-5285."; $("f").reset(); }
+  else { m.textContent = (d && d.error) || "Something went wrong. Please WhatsApp us at +1 (917) 682-5285."; }
+ } catch(err){ m.textContent = "Something went wrong. Please WhatsApp us at +1 (917) 682-5285."; }
+ btn.disabled = false;
 });
+// chat
+const cw = $("cw"), cb = $("cw-btn"), cm = $("cw-m");
+const hist = []; let saved = false, busy = false, started = false;
+function bubble(text, who){ const d = document.createElement("div"); d.className = "cw-b " + who; d.textContent = text; cm.append(d); cm.scrollTop = cm.scrollHeight; return d; }
+function quick(){ const q = document.createElement("div"); q.className = "cw-q";
+ for (const s of ["How does it work?","My credit isn't great","I want to see what I qualify for"]){ const b = document.createElement("button"); b.type = "button"; b.textContent = s; b.onclick = () => { q.remove(); send(s); }; q.append(b); }
+ cm.append(q); }
+function openChat(){ cw.classList.add("open"); cb.classList.add("open"); $("cw-badge").style.display = "none";
+ if (!started){ started = true; const hi = "Hi, I'm Jennifer's assistant. Whatever's going on with your business, I'm here to help. What kind of business do you run?"; bubble(hi, "a"); hist.push({role:"assistant", content:hi}); quick(); }
+ setTimeout(() => $("cw-i").focus(), 50); }
+function closeChat(){ cw.classList.remove("open"); cb.classList.remove("open"); }
+cb.onclick = () => cw.classList.contains("open") ? closeChat() : openChat();
+$("cw-x").onclick = closeChat;
+async function send(text){
+ if (busy || !text.trim()) return; busy = true;
+ bubble(text, "u"); hist.push({role:"user", content:text});
+ const typing = bubble("Jennifer's assistant is typing...", "t");
+ try {
+  const r = await fetch(API + "jenniferChat", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({messages:hist.slice(-24), industry:key, source_domain:location.hostname, already_saved:saved})});
+  const d = await r.json();
+  typing.remove(); bubble(d.reply, "a"); hist.push({role:"assistant", content:d.reply}); if (d.saved) saved = true;
+ } catch(err){ typing.remove(); bubble("Sorry, I lost my connection. You can WhatsApp a real person at +1 (917) 682-5285.", "a"); }
+ busy = false;
+}
+$("cw-f").addEventListener("submit", e => { e.preventDefault(); const i = $("cw-i"); const v = i.value; i.value = ""; send(v); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeChat(); });
 }
 </script>
 </body>
