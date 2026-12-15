@@ -434,6 +434,18 @@ function sigPng(){ const r = cv.getBoundingClientRect(), o = document.createElem
 
 // submit
 const ref = (new URLSearchParams(location.search).get("ref") || "").replace(/[^\w .@+-]/g, "").slice(0, 80);
+// prefill from the link we email after the homepage form (?l=<lead id>&t=<key>)
+const qs = new URLSearchParams(location.search);
+const leadId = (qs.get("l") || "").replace(/[^a-zA-Z0-9]/g, "").slice(0, 40), leadToken = (qs.get("t") || "").replace(/[^a-fA-F0-9]/g, "").slice(0, 80);
+if (leadId || leadToken){ qs.delete("l"); qs.delete("t"); history.replaceState(null, "", location.pathname + (qs.toString() ? "?" + qs : "")); }
+if (leadId && leadToken){
+ fetch(API, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({action: "prefill", lead_id: leadId, lead_token: leadToken})})
+  .then(r => r.json()).then(x => {
+   if (!x || !x.ok) return;
+   const put = (id, val) => { const el = $(id); if (el && !el.value && val) el.value = val; };
+   put("full_legal_name", x.full_name); put("business_legal_name", x.business_name); put("cell_phone", x.phone); put("personal_email", x.email); put("industry", x.industry);
+  }).catch(() => {});
+}
 async function submit(){
  next.disabled = true; back.disabled = true; say("Sending your application...");
  const v = id => $(id).value.trim();
@@ -446,7 +458,7 @@ async function submit(){
   cell_phone: v("cell_phone"), personal_email: v("personal_email"),
   statements_now: (document.querySelector("input[name=statements_now]:checked") || {}).value === "yes" && files.length ? "yes" : "no",
   signature_png: sigPng(), signature_statement: $("sig-statement").textContent.trim(),
-  source_page: "full-application" + (ref ? " | ref: " + ref : ""), website: $("website").value };
+  source_page: "full-application" + (ref ? " | ref: " + ref : "") + (leadId ? " | from emailed link" : ""), lead_id: leadId, lead_token: leadToken, website: $("website").value };
  let d = {};
  try {
   const r = await fetch(API, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
