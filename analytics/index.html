@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Jennifer Funding · Team analytics</title>
+<link rel="icon" href="https://jenniferfunding.com/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Homemade+Apple&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#172E48;--teal:#176963;--cream:#FBF8F3;--sand:#F7EBDD;--peach:#F3C9A1;--line:#E6DccF;--muted:#5d6b7a;--bad:#b3412e;--ok:#176963;--warn:#a86a12}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--navy);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+.wrap{max-width:1150px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:0}
+.sig{font-family:"Homemade Apple",cursive;color:var(--teal);font-size:18px}
+.sub{color:var(--muted);margin:4px 0 22px}
+h2{font-size:18px;font-weight:700;margin:0 0 4px}
+.note{color:var(--muted);font-size:13px;margin:0 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.tile .l{font-size:12px;color:var(--muted)}
+.tile .n{font-size:28px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile .s{font-size:12px;color:var(--muted)}
+section.card{margin-bottom:16px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;border:1px solid var(--line);white-space:nowrap}
+.pill.bad{color:var(--bad);border-color:var(--bad)}.pill.ok{color:var(--ok);border-color:var(--ok)}.pill.warn{color:var(--warn);border-color:var(--warn)}
+.bar{height:10px;border-radius:5px;background:var(--teal)}.bar.off{background:#c9c2b8}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+#gate{max-width:380px;margin:12vh auto;text-align:center}
+#gate input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:14px 0 10px;background:#fff}
+#gate button,.btn{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--line);padding:7px 12px;font-weight:600}
+#err{color:var(--bad);min-height:1.4em;font-size:14px}
+.hidden{display:none}
+details summary{cursor:pointer;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <form id="gate" autocomplete="on">
+    <h1>Team analytics</h1>
+    <div class="sig">Jennifer</div>
+    <input type="text" name="username" value="team" autocomplete="username" hidden>
+    <input id="pw" type="password" name="password" placeholder="Password" autocomplete="current-password" required>
+    <button type="submit" id="go">Open dashboard</button>
+    <div id="err"></div>
+  </form>
+
+  <main id="dash" class="hidden">
+    <header>
+      <h1>Jennifer Funding: ads and leads</h1>
+      <div><button class="btn ghost" id="refresh">Refresh</button> <button class="btn ghost" id="logout">Lock</button></div>
+    </header>
+    <p class="sub" id="takeaway"></p>
+
+    <div class="tiles" id="tiles"></div>
+
+    <section class="card">
+      <h2>Every ad: money in, leads out</h2>
+      <p class="note">Meta numbers, Dec 1 to 19. Leads for lead form ads, WhatsApp taps for WhatsApp ads. Suggestions follow our ad playbook. Nothing gets paused without Shimshon's yes.</p>
+      <div class="scroll"><table id="ads"><thead><tr><th>Ad</th><th>Status</th><th>Spent</th><th class="num">Views</th><th class="num">Clicks</th><th class="num">Leads</th><th class="num">Per lead</th><th>Suggestion</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <div class="grid2">
+      <section class="card">
+        <h2>Cold email results</h2>
+        <p class="note" id="email-note"></p>
+        <table id="email"><tbody></tbody></table>
+      </section>
+      <section class="card">
+        <h2>Text (SMS) results</h2>
+        <p class="note">Texts sent from SimpleTexting and the 917 number.</p>
+        <table id="sms"><tbody></tbody></table>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Website and ad form leads</h2>
+      <p class="note">Live from the apply form. Test entries left out.</p>
+      <div class="scroll"><table id="leads"><thead><tr><th>When</th><th>Name</th><th>Business</th><th>Phone</th><th>Email</th><th>Type</th><th>Wants</th><th>Sales a month</th><th>From</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="card">
+      <h2>Text replies</h2>
+      <p class="note">Live. Replies to the 917 number, newest first.</p>
+      <div class="scroll"><table id="texts"><thead><tr><th>When</th><th>Who</th><th>Phone</th><th>Message</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="card">
+      <h2>Cold email and Messenger replies</h2>
+      <p class="note">From our notes. Updated by hand.</p>
+      <div class="scroll"><table id="replies"><thead><tr><th>Date</th><th>Where</th><th>Who</th><th>Business</th><th>What they said</th><th>Next step</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <details>
+      <summary>How the pause suggestions work</summary>
+      <p class="note">An ad that brought a lead is never paused. Dead: 1,000+ views and 1 click or fewer. Money with no leads: $40 or more spent and zero leads. The last running ad in an ad set is never paused. Ads already off are marked off.</p>
+    </details>
+    <p class="note" id="asof"></p>
+  </main>
+</div>
+
+<script>
+(function () {
+  var API = 'https://goose-fund-flow.base44.app/functions/jenniferDashboard';
+  var $ = function (id) { return document.getElementById(id); };
+  var num = function (v) { return +String(v == null ? '' : v).replace(/[$,]/g, '') || 0; };
+  var money = function (v) { return v == null ? '—' : '$' + (+v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var int = function (v) { return (+v).toLocaleString('en-US'); };
+  var when = function (s) { if (!s) return ''; var d = new Date(/Z|[+-]\d\d:?\d\d$/.test(s) ? s : String(s).replace(' ', 'T') + 'Z'); return isNaN(d) ? s : d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+  var digits = function (p) { return String(p || '').replace(/\D/g, '').slice(-10); };
+
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+  function row(tbody, cells) { var tr = document.createElement('tr'); cells.forEach(function (c) { var td = document.createElement('td'); if (c && c.node) td.appendChild(c.node); else td.textContent = c == null ? '' : c; if (c && c.cls) td.className = c.cls; if (c && c.text != null) td.textContent = c.text; tr.appendChild(td); }); tbody.appendChild(tr); }
+  function body(id) { var tb = $(id).querySelector('tbody'); tb.replaceChildren(); return tb; }
+  function empty(tb, cols, msg) { var tr = document.createElement('tr'); var td = el('td', msg, 'note'); td.colSpan = cols; tr.appendChild(td); tb.appendChild(tr); }
+
+  function review(ads) {
+    var active = {};
+    ads.forEach(function (a) { if (a.status === 'Active') active[a.ad_set] = (active[a.ad_set] || 0) + 1; });
+    return ads.map(function (a) {
+      var spend = num(a.spend), views = num(a.impressions), clicks = num(a.link_clicks), leads = num(a.leads), form = a.result_type === 'Lead form';
+      var s;
+      if (a.status !== 'Active') s = 'Already off';
+      else if (leads > 0) s = 'Keep: brought a lead';
+      else if (views >= 1000 && clicks <= 1) s = 'Pause: dead (views, no clicks)';
+      else if (spend >= 40 && leads === 0) s = 'Pause: $40+ and no leads';
+      else s = 'Keep watching';
+      if (s.indexOf('Pause') === 0 && active[a.ad_set] <= 1) s = 'Keep: last ad in its set';
+      return { ad: a.ad, status: a.status, spend: spend, views: views, clicks: clicks, leads: leads, result: form ? leads : clicks, form: form, cpl: form && leads ? spend / leads : null, s: s };
+    }).sort(function (a, b) { return b.spend - a.spend; });
+  }
+
+  function render(d) {
+    var ads = review(d.meta_ads || []);
+    var spend = ads.reduce(function (t, a) { return t + a.spend; }, 0);
+    var metaLeads = ads.reduce(function (t, a) { return t + a.leads; }, 0);
+    var formAds = ads.filter(function (a) { return a.form; });
+    var formSpend = formAds.reduce(function (t, a) { return t + a.spend; }, 0);
+    var res = {}; (d.results || []).forEach(function (r) { res[r.metric] = r; });
+    var v = function (m) { return res[m] ? num(res[m].value) : 0; };
+    var leads = d.leads || [], texts = d.texts || [];
+    var pauses = ads.filter(function (a) { return a.s.indexOf('Pause') === 0; }).length;
+
+    $('takeaway').textContent = 'Meta has spent ' + money(spend) + ' for ' + metaLeads + ' form lead' + (metaLeads === 1 ? '' : 's') + '. Cold email has sent ' + int(v('Emails sent')) + ' emails with ' + v('Interested replies') + ' interested replies. ' + (pauses ? pauses + ' ad' + (pauses === 1 ? '' : 's') + ' look ready to pause.' : 'No ad needs pausing right now.');
+
+    var tiles = $('tiles'); tiles.replaceChildren();
+    [['Meta ad spend', money(spend), 'Dec 1 to 19'], ['Cost per form lead', formAds.length && metaLeads ? money(formSpend / metaLeads) : '—', 'Lead form ads'],
+     ['Website leads', int(leads.length), 'Live, all time'], ['Emails sent', int(v('Emails sent')), v('Interested replies') + ' interested replies'],
+     ['Texts sent', int(v('Cold texts sent') + v('Instant text-backs sent')), int(texts.length) + ' replies']].forEach(function (t) {
+      var c = el('div', null, 'card tile'); c.appendChild(el('div', t[0], 'l')); c.appendChild(el('div', t[1], 'n')); c.appendChild(el('div', t[2], 's')); tiles.appendChild(c);
+    });
+
+    var max = Math.max.apply(null, ads.map(function (a) { return a.spend; }).concat([1]));
+    var tb = body('ads');
+    ads.forEach(function (a) {
+      var wrapBar = el('div'); wrapBar.style.display = 'flex'; wrapBar.style.alignItems = 'center'; wrapBar.style.gap = '8px'; wrapBar.style.minWidth = '150px';
+      var b = el('div', null, 'bar' + (a.status === 'Active' ? '' : ' off')); b.style.width = Math.max(3, a.spend / max * 100) + 'px';
+      wrapBar.appendChild(b); wrapBar.appendChild(el('span', money(a.spend)));
+      var p = el('span', a.s, 'pill ' + (a.s.indexOf('Pause') === 0 ? 'bad' : a.s.indexOf('Keep: brought') === 0 ? 'ok' : a.s === 'Already off' ? '' : 'warn'));
+      row(tb, [a.ad, a.status, { node: wrapBar }, { text: int(a.views), cls: 'num' }, { text: int(a.clicks), cls: 'num' }, { text: a.form ? int(a.leads) : a.clicks + ' taps', cls: 'num' }, { text: money(a.cpl), cls: 'num' }, { node: p }]);
+    });
+
+    ['email', 'sms'].forEach(function (k) {
+      var tb2 = body(k), ch = k === 'email' ? 'Cold email' : 'Texts';
+      (d.results || []).filter(function (r) { return r.channel === ch; }).forEach(function (r) {
+        var info = el('div'); info.appendChild(el('div', r.metric)); info.appendChild(el('div', r.note + ' (as of ' + r.as_of + ')', 'note'));
+        row(tb2, [{ node: info }, { text: int(num(r.value)), cls: 'num' }]);
+      });
+    });
+    var sent = v('Emails sent'); $('email-note').textContent = sent ? 'Smartlead. Bounce rate about ' + (v('Bounced') / sent * 100).toFixed(1) + '%, interested reply rate about ' + (v('Interested replies') / sent * 100).toFixed(2) + '%.' : '';
+
+    tb = body('leads');
+    if (!leads.length) empty(tb, 10, 'No leads yet.');
+    leads.forEach(function (l) {
+      var from = /ad: fb/.test(l.source_page || '') ? 'FB ad' : (l.source_domain || '') + (l.source_page ? ' (' + l.source_page + ')' : '');
+      row(tb, [when(l.created_date), l.full_name, l.business_name, l.phone, l.email, l.industry, l.amount_range, l.monthly_sales, from, l.status]);
+    });
+
+    var names = {}; leads.forEach(function (l) { if (l.phone) names[digits(l.phone)] = l.full_name; });
+    tb = body('texts');
+    if (!texts.length) empty(tb, 4, 'No text replies yet.');
+    texts.slice().sort(function (a, b) { return String(b.received_at).localeCompare(String(a.received_at)); }).forEach(function (t) {
+      row(tb, [when(t.received_at), names[digits(t.from_number)] || 'Unknown', t.from_number, t.message]);
+    });
+
+    tb = body('replies');
+    (d.replies || []).forEach(function (r) { row(tb, [r.date, r.channel, r.name, r.business, r.what_they_said, r.next_step]); });
+
+    $('asof').textContent = 'Leads and text replies are live. Ad, email and text totals were saved on ' + (d.snapshot_as_of || '') + '. Loaded ' + new Date().toLocaleString('en-US') + '.';
+  }
+
+  function load(pw) {
+    $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Checking…';
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) })
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
+      .then(function (x) {
+        if (x.status === 401) { sessionStorage.removeItem('jfdash'); $('err').textContent = 'That password did not work.'; $('gate').classList.remove('hidden'); $('dash').classList.add('hidden'); return; }
+        if (!x.j.ok) throw new Error(x.j.error || 'error');
+        sessionStorage.setItem('jfdash', pw);
+        render(x.j);
+        $('gate').classList.add('hidden'); $('dash').classList.remove('hidden');
+      })
+      .catch(function () { $('err').textContent = 'Could not load right now. Try again in a minute.'; })
+      .then(function () { $('go').disabled = false; $('go').textContent = 'Open dashboard'; });
+  }
+
+  $('gate').addEventListener('submit', function (e) { e.preventDefault(); load($('pw').value); });
+  $('refresh').addEventListener('click', function () { var pw = sessionStorage.getItem('jfdash'); if (pw) load(pw); });
+  $('logout').addEventListener('click', function () { sessionStorage.removeItem('jfdash'); $('pw').value = ''; $('dash').classList.add('hidden'); $('gate').classList.remove('hidden'); });
+  var saved = sessionStorage.getItem('jfdash'); if (saved) load(saved);
+})();
+</script>
+</body>
+</html>
