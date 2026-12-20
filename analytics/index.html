@@ -196,7 +196,9 @@ details summary{cursor:pointer;color:var(--muted)}
     tb = body('replies');
     (d.replies || []).forEach(function (r) { row(tb, [r.date, r.channel, r.name, r.business, r.what_they_said, r.next_step]); });
 
-    $('asof').textContent = 'Leads and text replies are live. Ad, email and text totals were saved on ' + (d.snapshot_as_of || '') + '. Loaded ' + new Date().toLocaleString('en-US') + '.';
+    var src = d.sources || {};
+    var say = function (label, s) { if (!s) return ''; return label + (s.from === 'auto' ? ' pulled automatically ' + when(s.at) : ' saved by hand ' + (s.at || '')) + (s.note ? ' (' + s.note + ')' : '') + '. '; };
+    $('asof').textContent = 'Leads and text replies are live. ' + say('Ad numbers', src.meta_ads) + say('Email numbers', src.email) + 'Loaded ' + new Date().toLocaleString('en-US') + '.';
   }
 
   function load(pw) {
