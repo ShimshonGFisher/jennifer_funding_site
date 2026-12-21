@@ -54,6 +54,8 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
 .msg.them{background:var(--sand)}
 .msg.us{background:#e5efec;margin-left:auto}
 .when{font-size:12px;color:var(--muted)}
+.reply textarea{width:100%;min-height:96px;padding:12px;border:1px solid var(--line);border-radius:14px;font:inherit;font-size:16px;background:#fff;margin-top:12px}
+.reply .note{margin-top:8px;font-weight:700}
 .nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 .nav div{display:flex;width:100%;max-width:520px}
 .nav button{flex:1;background:none;border:0;padding:10px 4px 12px;color:var(--muted);font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -133,16 +135,16 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
   }
   function people() {
     var map = {}, list = [];
-    function put(key, p) { if (map[key]) { var o = map[key]; o.notes = o.notes.concat(p.notes || []); if (String(p.name).length > String(o.name).length) o.name = p.name; if (p.realBiz && !o.realBiz) { o.business = p.business; o.realBiz = true; } else if (!o.business && p.business) o.business = p.business; return; } p.key = key; p.notes = p.notes || []; map[key] = p; list.push(p); }
+    function put(key, p) { if (map[key]) { var o = map[key]; o.notes = o.notes.concat(p.notes || []); if (String(p.name).length > String(o.name).length) o.name = p.name; if (p.email && !o.email) o.email = p.email; if (p.realBiz && !o.realBiz) { o.business = p.business; o.realBiz = true; } else if (!o.business && p.business) o.business = p.business; return; } p.key = key; p.notes = p.notes || []; map[key] = p; list.push(p); }
     (D.leads || []).forEach(function (l) {
       if (!isUS(l.phone)) return; // overseas numbers on a US form are almost always junk
       var bits = []; if (l.amount_range) bits.push('wants ' + l.amount_range); if (l.monthly_sales) bits.push('sales ' + l.monthly_sales + ' a month');
-      put(digits(l.phone), { name: l.full_name || 'No name', business: l.business_name || l.industry || '', realBiz: !!l.business_name, phone: digits(l.phone), from: sourceOf(l), when: l.created_date, notes: bits.length ? [bits.join(', ')] : [] });
+      put(digits(l.phone), { name: l.full_name || 'No name', business: l.business_name || l.industry || '', realBiz: !!l.business_name, phone: digits(l.phone), email: emailOf(l), from: sourceOf(l), when: l.created_date, notes: bits.length ? [bits.join(', ')] : [] });
     });
     (D.replies || []).forEach(function (r) {
       if (/not removed|stop|unsubscribe/i.test((r.status || '') + ' ' + (r.what_they_said || '')) && !/interested/i.test(r.what_they_said || '')) return;
       if (/Opt-out/i.test(r.status || '')) return;
-      put('n:' + (r.name || '').toLowerCase(), { name: r.name, business: r.business || '', phone: '', from: r.channel === 'Cold email' ? 'Cold email' : 'Facebook Messenger', when: r.date, notes: [r.what_they_said].filter(Boolean), noCall: /no unsolicited calls/i.test(r.what_they_said || '') });
+      put('n:' + (r.name || '').toLowerCase(), { name: r.name, business: r.business || '', phone: '', email: emailOf(r), from: r.channel === 'Cold email' ? 'Cold email' : 'Facebook Messenger', when: r.date, notes: [r.what_they_said].filter(Boolean), noCall: /no unsolicited calls/i.test(r.what_they_said || '') });
     });
     var waByChat = {};
     (D.wa || []).forEach(function (m) { if (m.role === 'them') { var k = digits(m.phone) || m.chat_id; if (!waByChat[k]) waByChat[k] = m; } });
@@ -176,6 +178,44 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
   }
   function alertBar(t) { var f = $('foot'); f.textContent = t; f.style.color = 'var(--red)'; }
 
+  function emailOf(x) { var e = String((x && (x.email || x.from_email || x.email_address)) || '').trim(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : ''; }
+  // WhatsApp + Text buttons for a 10-digit US number (pass the raw number when there is one, so +44 etc. are skipped)
+  function msgRow(phone) {
+    var d = digits(phone); if (!isUS(phone) || !/^\d{10}$/.test(d)) return null;
+    var r = el('div', 'row');
+    var w = el('a', 'btn ghost', 'WhatsApp'); w.href = 'https://wa.me/1' + d; w.target = '_blank'; w.rel = 'noopener';
+    var t = el('a', 'btn ghost', 'Text'); t.href = 'sms:+1' + d;
+    return add(r, w, t);
+  }
+  function callRow(phone) {
+    var d = digits(phone); if (!isUS(phone) || !/^\d{10}$/.test(d)) return null;
+    var a = el('a', 'btn teal', 'Call ' + d.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3')); a.href = 'tel:+1' + d;
+    return add(el('div', 'row'), a);
+  }
+  var replyOpen = {}, replyDraft = {};
+  function emailReply(email, name) {
+    var box = el('div', 'reply');
+    if (!email) return null;
+    var open = el('button', 'btn ghost', 'Reply by email');
+    var form = el('div'); form.style.display = replyOpen[email] ? '' : 'none';
+    open.onclick = function () { replyOpen[email] = !replyOpen[email]; form.style.display = replyOpen[email] ? '' : 'none'; if (replyOpen[email]) ta.focus(); };
+    var ta = el('textarea'); ta.placeholder = 'Write your reply to ' + (name || email); ta.value = replyDraft[email] || '';
+    ta.oninput = function () { replyDraft[email] = ta.value; };
+    var send = el('button', 'btn teal', 'Send'), note = el('div', 'note');
+    send.onclick = function () {
+      var msg = ta.value.trim();
+      if (!msg) { note.textContent = 'Type a message first.'; note.style.color = 'var(--red)'; return; }
+      send.disabled = true; send.textContent = 'Sending…'; note.textContent = '';
+      post({ token: getTok(), action: 'email_reply', to_email: email, name: name || '', message: msg }).then(function (x) {
+        if (x.j && x.j.ok) { note.textContent = 'Sent from the Jennifer inbox.'; note.style.color = 'var(--teal)'; ta.value = ''; replyDraft[email] = ''; }
+        else throw 0;
+      }).catch(function () { note.textContent = 'Could not send. Try again or call them.'; note.style.color = 'var(--red)'; })
+        .then(function () { send.disabled = false; send.textContent = 'Send'; });
+    };
+    add(form, ta, add(el('div', 'row'), send), note);
+    add(box, add(el('div', 'row'), open), form);
+    return box;
+  }
   function personCard(p, mode) {
     var c = el('div', 'card');
     add(c, el('div', 'name', p.name), p.business ? el('div', 'biz', p.business) : null);
@@ -186,7 +226,7 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
       var r = el('div', 'row');
       var a = el('a', 'btn teal', 'Call ' + p.phone.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3')); a.href = 'tel:+1' + p.phone;
       var b = el('button', 'btn ghost', 'I called them'); b.onclick = function () { openAsk = {}; openAsk[p.key] = 'step1'; render(); };
-      add(r, a, b); add(c, r);
+      add(r, a, b); add(c, r, p.noCall ? null : msgRow(p.phone));
       if (openAsk[p.key] === 'step1') {
         var q = el('div', 'ask'); add(q, el('p', null, 'What happened?'));
         var r1 = el('div', 'row');
@@ -205,7 +245,7 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
       var r3 = el('div', 'row');
       var b1 = el('button', 'btn teal', 'They got back to me'); b1.onclick = function () { openAsk = {}; openAsk[p.key] = 'step2'; render(); };
       var a2 = el('a', 'btn ghost', 'Call again'); a2.href = 'tel:+1' + p.phone;
-      add(r3, b1, a2); add(c, r3);
+      add(r3, b1, a2); add(c, r3, p.noCall ? null : msgRow(p.phone));
       if (openAsk[p.key] === 'step2') {
         var q3 = el('div', 'ask'); add(q3, el('p', null, 'Are they interested?'));
         var r4 = el('div', 'row');
@@ -218,7 +258,9 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
       if (p.noCall) words = 'Email only, asked not to be called';
       else if (!p.phone && s === 'new') words = 'No phone number yet';
       add(c, el('div', 'done', words));
+      if (p.phone && !p.noCall) add(c, callRow(p.phone), msgRow(p.phone));
     }
+    if (p.email && (!/^\d{10}$/.test(p.phone || '') || p.noCall)) add(c, emailReply(p.email, p.name));
     return c;
   }
 
@@ -249,12 +291,12 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
   function results(metric) { var r = (D.results || []).filter(function (x) { return x.metric === metric; })[0]; return r ? num(r.value) : 0; }
   function smsThreads() {
     var names = {}; (D.leads || []).forEach(function (l) { if (l.phone) names[digits(l.phone)] = l.full_name; });
-    var by = {}; (D.texts || []).forEach(function (t) { var k = digits(t.from_number); (by[k] = by[k] || []).push(t); });
-    return Object.keys(by).map(function (k) { return { phone: k, name: names[k] || 'Unknown number', msgs: by[k].sort(function (a, b) { return String(a.received_at).localeCompare(String(b.received_at)); }) }; });
+    var by = {}, raw = {}; (D.texts || []).forEach(function (t) { var k = digits(t.from_number); raw[k] = t.from_number; (by[k] = by[k] || []).push(t); });
+    return Object.keys(by).map(function (k) { return { phone: k, raw: raw[k], name: names[k] || 'Unknown number', msgs: by[k].sort(function (a, b) { return String(a.received_at).localeCompare(String(b.received_at)); }) }; });
   }
   function waThreads() {
     var by = {}; (D.wa || []).forEach(function (m) { (by[m.chat_id] = by[m.chat_id] || []).push(m); });
-    return Object.keys(by).map(function (k) { var ms = by[k].sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); }); var them = ms.filter(function (m) { return m.role === 'them'; })[0] || ms[0]; return { name: them.name || digits(them.phone) || 'WhatsApp chat', msgs: ms }; });
+    return Object.keys(by).map(function (k) { var ms = by[k].sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); }); var them = ms.filter(function (m) { return m.role === 'them'; })[0] || ms[0]; return { name: them.name || digits(them.phone) || 'WhatsApp chat', phone: them.phone || '', msgs: ms }; });
   }
   function pageChannels(v) {
     if (sub) return pageChannel(v, sub);
@@ -282,7 +324,7 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
       [['Emails sent', results('Emails sent')], ['Replies', results('Replies') || (D.replies || []).length]].forEach(function (x) { var s = el('div', 'stat'); add(s, el('b', null, x[1].toLocaleString('en-US')), el('span', null, x[0])); st.appendChild(s); });
       add(v, st, el('div', 'sec', 'People who wrote back'));
       (D.replies || []).filter(function (r) { return r.channel === 'Cold email'; }).forEach(function (r) {
-        var c = el('div', 'card'); add(c, el('div', 'name', r.name), r.business ? el('div', 'biz', r.business) : null, el('div', 'msg them', r.what_they_said), el('div', 'when', r.date)); add(v, c);
+        var c = el('div', 'card'); add(c, el('div', 'name', r.name), r.business ? el('div', 'biz', r.business) : null, el('div', 'msg them', r.what_they_said), el('div', 'when', r.date), emailReply(emailOf(r), r.name)); add(v, c);
       });
     }
     if (which === 'sms') {
@@ -292,7 +334,7 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
       th.forEach(function (t) {
         var c = el('div', 'card'); add(c, el('div', 'name', t.name), el('div', 'biz', t.phone.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3')));
         t.msgs.forEach(function (m) { add(c, el('div', 'msg them', m.message)); });
-        add(c, el('div', 'when', 'Last text ' + ago(t.msgs[t.msgs.length - 1].received_at))); add(v, c);
+        add(c, el('div', 'when', 'Last text ' + ago(t.msgs[t.msgs.length - 1].received_at)), callRow(t.raw), msgRow(t.raw)); add(v, c);
       });
     }
     if (which === 'meta') {
@@ -315,7 +357,7 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
       wt.forEach(function (t) {
         var c = el('div', 'card'); add(c, el('div', 'name', t.name));
         t.msgs.forEach(function (m) { add(c, el('div', 'msg ' + (m.role === 'them' ? 'them' : 'us'), m.text)); });
-        add(c, el('div', 'when', 'Last message ' + ago(t.msgs[t.msgs.length - 1].at))); add(v, c);
+        add(c, el('div', 'when', 'Last message ' + ago(t.msgs[t.msgs.length - 1].at)), callRow(t.phone), msgRow(t.phone)); add(v, c);
       });
     }
   }
