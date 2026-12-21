@@ -173,6 +173,20 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
     return 'new';
   }
 
+  // ---------- daily call list: past cash advance takers, picked for Yonatan each day ----------
+  function listPeople() {
+    var last = {};
+    (D.calls || []).forEach(function (c) { if (!last[c.person_key] || String(c.at) > String(last[c.person_key].at)) last[c.person_key] = c; });
+    var seen = {};
+    return (D.call_list || []).filter(function (c) { var d = digits(c.phone); if (!/^\d{10}$/.test(d) || seen[d]) return false; seen[d] = 1; return true; }).map(function (c) {
+      var d = digits(c.phone), notes = [];
+      if (c.last_advance) notes.push('Took a ' + c.last_advance + ' advance' + (c.advance_date ? ' in ' + c.advance_date : ''));
+      if (c.state) notes.push(c.state + (c.time_zone ? ' (' + c.time_zone.replace(/^.*\//, '').replace('_', ' ') + ' time)' : ''));
+      if (c.other_phones) notes.push('Other numbers: ' + c.other_phones);
+      return { key: d, name: c.owner || c.business, business: c.owner ? c.business : '', phone: d, from: 'Call list', when: '', day: c.day, n: c.n, notes: notes, call: last[d] || null, isList: true };
+    }).sort(function (a, b) { return String(a.day).localeCompare(String(b.day)) || (a.n - b.n); });
+  }
+
   // Sign-in is a token from the server, never the password: kept on the phone (Remember me) or only until the tab closes.
   function getTok() { return localStorage.getItem('jfdash_t') || sessionStorage.getItem('jfdash_t'); }
   function setTok(t, keep) { forget(); (keep ? localStorage : sessionStorage).setItem('jfdash_t', t); }
@@ -277,13 +291,25 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
   function pageCalls(v, ps) {
     var toCall = ps.filter(function (p) { return p.phone && !p.noCall && stateOf(p) === 'new'; });
     var waiting = ps.filter(function (p) { return p.phone && stateOf(p) === 'waiting'; });
-    add(v, el('h1', null, toCall.length ? 'Calls waiting for you' : 'All calls done'));
-    var big = el('div', 'big', String(toCall.length)); add(v, big, el('p', 'lede', toCall.length === 1 ? 'person to call' : 'people to call'));
-    if (!toCall.length) { var e = el('div', 'empty'); add(e, el('div', null, 'Nice work. New people show up here as soon as they ask.')); add(v, e); }
-    toCall.forEach(function (p) { add(v, personCard(p, 'call')); });
+    var lp = listPeople(), todo = lp.filter(function (p) { return stateOf(p) === 'new'; }), doneToday = lp.filter(function (p) { return p.call && String(p.call.at).slice(0, 10) === String(D.today || ''); }).length;
+    var total = toCall.length + todo.length;
+    add(v, el('h1', null, total ? 'Calls waiting for you' : 'All calls done'));
+    add(v, el('div', 'big', String(total)), el('p', 'lede', total === 1 ? 'person to call' : 'people to call'));
+    if (!total) { var e = el('div', 'empty'); add(e, el('div', null, 'Nice work. New people show up here as soon as they ask.')); add(v, e); }
+    if (toCall.length) { add(v, el('div', 'sec', 'People who asked us (call first)')); toCall.forEach(function (p) { add(v, personCard(p, 'call')); }); }
     if (waiting.length) { add(v, el('div', 'sec', 'Waiting to hear back (' + waiting.length + ')')); waiting.forEach(function (p) { add(v, personCard(p, 'waiting')); }); }
+    if (lp.length) {
+      add(v, el('div', 'sec', 'Today\'s call list (' + todo.length + ' left, ' + doneToday + ' done today)'));
+      var tip = el('div', 'card');
+      add(tip, el('div', 'name', 'These owners took a cash advance this year'));
+      add(tip, el('div', 'biz', 'Say: "Hi, this is Yonatan from Jennifer Funding in Brooklyn, a family business. We work with growing businesses on working capital. If you could use more room, we charge $0 broker, origination and underwriting fees, and cash often comes within the hour once approved. Can I WhatsApp you our link?"'));
+      add(tip, el('div', 'biz', 'Ask for their monthly sales and 3 months of bank statements. Never promise approval or a rate. If they say stop, tap No and never call again.'));
+      add(v, tip);
+      todo.forEach(function (p) { add(v, personCard(p, 'call')); });
+    }
   }
   function pageInterested(v, ps) {
+    ps = ps.concat(listPeople().filter(function (p) { var o = p.call && p.call.outcome; return o === 'talked_interested' || o === 'called_back'; }));
     var going = ps.filter(function (p) { var s = stateOf(p); return s !== 'out'; });
     var out = ps.filter(function (p) { return stateOf(p) === 'out'; });
     add(v, el('h1', null, 'People who were interested'));
@@ -383,7 +409,7 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
   function render() {
     var v = $('view'); v.replaceChildren();
     var ps = people();
-    var n = ps.filter(function (p) { return p.phone && !p.noCall && stateOf(p) === 'new'; }).length;
+    var n = ps.filter(function (p) { return p.phone && !p.noCall && stateOf(p) === 'new'; }).length + listPeople().filter(function (p) { return stateOf(p) === 'new'; }).length;
     var nb = $('nb'); nb.replaceChildren(); if (n) nb.appendChild(el('span', 'badge', String(n)));
     document.querySelectorAll('.nav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); });
     if (tab === 'calls') pageCalls(v, ps);
