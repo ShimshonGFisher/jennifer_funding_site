@@ -169,7 +169,7 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
     var o = p.call && p.call.outcome;
     if (o === 'not_real' || o === 'talked_not_interested') return 'out';
     if (o === 'talked_interested' || o === 'called_back') return 'talking';
-    if (o === 'left_message' || o === 'no_answer') return 'waiting';
+    if (o === 'left_message' || o === 'no_answer') return (D.calls || []).some(function (c) { return c.person_key === p.key && (c.outcome === 'talked_interested' || c.outcome === 'called_back'); }) ? 'talking' : 'waiting';
     return 'new';
   }
 
@@ -185,6 +185,19 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
       if (c.other_phones) notes.push('Other numbers: ' + c.other_phones);
       return { key: d, name: c.owner || c.business, business: c.owner ? c.business : '', phone: d, from: 'Call list', when: '', day: c.day, n: c.n, notes: notes, call: last[d] || null, isList: true };
     }).sort(function (a, b) { return String(a.day).localeCompare(String(b.day)) || (a.n - b.n); });
+  }
+
+  // ---------- follow-ups: interested owners get 7 touches over 3 weeks (day 0, 2, 4, 7, 10, 14, 21) ----------
+  var CADENCE = [2, 4, 7, 10, 14, 21];
+  function followDue(p) {
+    if (stateOf(p) !== 'talking') return null;
+    var logs = (D.calls || []).filter(function (c) { return c.person_key === p.key; }).sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); });
+    var first = logs.filter(function (c) { return c.outcome === 'talked_interested' || c.outcome === 'called_back'; })[0];
+    if (!first) return null;
+    var touches = logs.filter(function (c) { return String(c.at) > String(first.at); }).length;
+    if (touches >= CADENCE.length) return null;
+    var due = new Date(new Date(first.at).getTime() + CADENCE[touches] * 864e5).toISOString().slice(0, 10);
+    return { due: due, n: touches + 2 };
   }
 
   // Sign-in is a token from the server, never the password: kept on the phone (Remember me) or only until the tab closes.
@@ -298,6 +311,11 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
     if (!total) { var e = el('div', 'empty'); add(e, el('div', null, 'Nice work. New people show up here as soon as they ask.')); add(v, e); }
     if (toCall.length) { add(v, el('div', 'sec', 'People who asked us (call first)')); toCall.forEach(function (p) { add(v, personCard(p, 'call')); }); }
     if (waiting.length) { add(v, el('div', 'sec', 'Waiting to hear back (' + waiting.length + ')')); waiting.forEach(function (p) { add(v, personCard(p, 'waiting')); }); }
+    var fu = ps.concat(lp).filter(function (p) { var f = followDue(p); return f && f.due <= String(D.today || ''); });
+    if (fu.length) {
+      add(v, el('div', 'sec', 'Follow up today (' + fu.length + ')'));
+      fu.forEach(function (p) { var f = followDue(p); p.notes = ['Interested. Touch ' + f.n + ' of 7: call or WhatsApp, ask for bank statements.'].concat(p.notes); add(v, personCard(p, 'call')); });
+    }
     if (lp.length) {
       add(v, el('div', 'sec', 'Today\'s call list (' + todo.length + ' left, ' + doneToday + ' done today)'));
       var tip = el('div', 'card');
