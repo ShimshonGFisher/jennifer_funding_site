@@ -24,6 +24,9 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
 .lede{color:var(--muted);margin:0 0 18px}
 .big{font-size:64px;font-weight:800;line-height:1;margin:8px 0 2px;letter-spacing:-.03em}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.xout{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--red);font-size:18px;cursor:pointer}
+.card.gone{opacity:.7}
+.card.gone .name{text-decoration:line-through}
 .name{font-weight:800;font-size:19px}
 .biz{color:var(--muted);font-size:15px}
 .tag{display:inline-block;background:var(--sand);border-radius:999px;padding:2px 10px;font-size:13px;margin-top:6px}
@@ -284,9 +287,18 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
     var s2 = el('div', 'stat'); add(s2, el('b', null, String(out.length)), el('span', null, 'did not work out'));
     add(st, s1, s2); add(v, st);
     if (going.length) add(v, el('div', 'sec', 'Still going'));
-    going.forEach(function (p) { add(v, personCard(p, 'list')); });
+    going.forEach(function (p) {
+      var c = personCard(p, 'list'); c.style.position = 'relative'; c.style.paddingRight = '58px';
+      var x = el('button', 'xout', '✕'); x.setAttribute('aria-label', 'Did not work out'); x.title = 'Did not work out';
+      x.onclick = function () { save(p, 'talked_not_interested'); };
+      c.insertBefore(x, c.firstChild); add(v, c);
+    });
     if (out.length) add(v, el('div', 'sec', 'Did not work out'));
-    out.forEach(function (p) { add(v, personCard(p, 'list')); });
+    out.forEach(function (p) {
+      var c = personCard(p, 'list'); c.classList.add('gone');
+      var back = el('button', 'btn ghost', 'Bring back'); back.onclick = function () { save(p, 'talked_interested'); };
+      add(c, add(el('div', 'row'), back)); add(v, c);
+    });
   }
   function results(metric) { var r = (D.results || []).filter(function (x) { return x.metric === metric; })[0]; return r ? num(r.value) : 0; }
   function smsThreads() {
