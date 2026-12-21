@@ -2,223 +2,330 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<title>Jennifer Funding · Team analytics</title>
+<meta name="theme-color" content="#FBF8F3">
+<title>Jennifer · Today</title>
 <link rel="icon" href="https://jenniferfunding.com/favicon.ico">
+<link rel="apple-touch-icon" href="https://jenniferfunding.com/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Homemade+Apple&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Homemade+Apple&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#172E48;--teal:#176963;--cream:#FBF8F3;--sand:#F7EBDD;--peach:#F3C9A1;--line:#E6DccF;--muted:#5d6b7a;--bad:#b3412e;--ok:#176963;--warn:#a86a12}
-*{box-sizing:border-box}
-body{margin:0;background:var(--cream);color:var(--navy);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
-.wrap{max-width:1150px;margin:0 auto;padding:28px 18px 60px}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
-h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:0}
-.sig{font-family:"Homemade Apple",cursive;color:var(--teal);font-size:18px}
-.sub{color:var(--muted);margin:4px 0 22px}
-h2{font-size:18px;font-weight:700;margin:0 0 4px}
-.note{color:var(--muted);font-size:13px;margin:0 0 12px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
-.tile .l{font-size:12px;color:var(--muted)}
-.tile .n{font-size:28px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
-.tile .s{font-size:12px;color:var(--muted)}
-section.card{margin-bottom:16px}
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
-td.num,th.num{text-align:right}
-.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;border:1px solid var(--line);white-space:nowrap}
-.pill.bad{color:var(--bad);border-color:var(--bad)}.pill.ok{color:var(--ok);border-color:var(--ok)}.pill.warn{color:var(--warn);border-color:var(--warn)}
-.bar{height:10px;border-radius:5px;background:var(--teal)}.bar.off{background:#c9c2b8}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
-#gate{max-width:380px;margin:12vh auto;text-align:center}
-#gate input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:14px 0 10px;background:#fff}
-#gate button,.btn{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--line);padding:7px 12px;font-weight:600}
-#err{color:var(--bad);min-height:1.4em;font-size:14px}
-.hidden{display:none}
-details summary{cursor:pointer;color:var(--muted)}
+:root{--navy:#172E48;--teal:#176963;--cream:#FBF8F3;--sand:#F7EBDD;--peach:#F3C9A1;--line:#E8DFD3;--muted:#6a7684;--red:#b3412e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--cream);color:var(--navy);font:17px/1.45 "Plus Jakarta Sans",system-ui,sans-serif}
+button{font:inherit;cursor:pointer}
+.app{max-width:520px;margin:0 auto;padding:18px 16px calc(96px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sig{font-family:"Homemade Apple",cursive;color:var(--teal);font-size:20px}
+.lock{background:none;border:0;color:var(--muted);font-size:14px;padding:8px}
+h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
+.lede{color:var(--muted);margin:0 0 18px}
+.big{font-size:64px;font-weight:800;line-height:1;margin:8px 0 2px;letter-spacing:-.03em}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.name{font-weight:800;font-size:19px}
+.biz{color:var(--muted);font-size:15px}
+.tag{display:inline-block;background:var(--sand);border-radius:999px;padding:2px 10px;font-size:13px;margin-top:6px}
+.tag.hot{background:var(--peach)}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{flex:1;min-height:48px;border-radius:14px;border:0;background:var(--navy);color:#fff;font-weight:700;padding:10px 12px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.btn.teal{background:var(--teal)}
+.btn.light{background:var(--sand);color:var(--navy)}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.ask{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.ask p{margin:0 0 8px;font-weight:700}
+.done{color:var(--teal);font-weight:700;margin-top:10px}
+.empty{text-align:center;color:var(--muted);padding:28px 10px}
+.empty .big{color:var(--teal)}
+.sec{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 0 8px;font-weight:700}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-size:30px;font-weight:800}
+.stat span{font-size:13px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 14px;text-align:left;color:var(--navy);min-height:132px;display:flex;flex-direction:column;justify-content:space-between}
+.tile .ic{font-size:26px}
+.tile b{font-size:30px;font-weight:800;display:block;line-height:1.1}
+.tile span{font-size:14px;color:var(--muted)}
+.tile .t{font-weight:800;font-size:17px}
+.back{background:none;border:0;color:var(--teal);font-weight:700;padding:8px 0;margin-bottom:4px}
+.msg{padding:10px 12px;border-radius:14px;margin:6px 0;max-width:88%;font-size:16px}
+.msg.them{background:var(--sand)}
+.msg.us{background:#e5efec;margin-left:auto}
+.when{font-size:12px;color:var(--muted)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.nav div{display:flex;width:100%;max-width:520px}
+.nav button{flex:1;background:none;border:0;padding:10px 4px 12px;color:var(--muted);font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav button i{font-style:normal;font-size:22px}
+.nav button.on{color:var(--navy)}
+.badge{background:var(--red);color:#fff;border-radius:999px;font-size:11px;padding:0 6px;margin-left:2px}
+#gate{max-width:360px;margin:16vh auto 0;text-align:center;padding:0 16px}
+#gate input{width:100%;padding:15px;border:1px solid var(--line);border-radius:14px;font:inherit;margin:16px 0 10px;background:#fff}
+#gate .btn{width:100%}
+#err{color:var(--red);min-height:1.4em;font-size:15px;margin-top:8px}
+.hidden{display:none!important}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:20px}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <form id="gate" autocomplete="on">
-    <h1>Team analytics</h1>
-    <div class="sig">Jennifer</div>
-    <input type="text" name="username" value="team" autocomplete="username" hidden>
-    <input id="pw" type="password" name="password" placeholder="Password" autocomplete="current-password" required>
-    <button type="submit" id="go">Open dashboard</button>
-    <div id="err"></div>
-  </form>
+<form id="gate" autocomplete="on">
+  <div class="sig">Jennifer</div>
+  <h1>Team page</h1>
+  <input type="text" name="username" value="team" autocomplete="username" hidden>
+  <input id="pw" type="password" name="password" placeholder="Password" autocomplete="current-password" required>
+  <button class="btn" type="submit" id="go">Open</button>
+  <div id="err"></div>
+</form>
 
-  <main id="dash" class="hidden">
-    <header>
-      <h1>Jennifer Funding: ads and leads</h1>
-      <div><button class="btn ghost" id="refresh">Refresh</button> <button class="btn ghost" id="logout">Lock</button></div>
-    </header>
-    <p class="sub" id="takeaway"></p>
-
-    <div class="tiles" id="tiles"></div>
-
-    <section class="card">
-      <h2>Every ad: money in, leads out</h2>
-      <p class="note">Meta numbers, Dec 1 to 19. Leads for lead form ads, WhatsApp taps for WhatsApp ads. Suggestions follow our ad playbook. Nothing gets paused without Shimshon's yes.</p>
-      <div class="scroll"><table id="ads"><thead><tr><th>Ad</th><th>Status</th><th>Spent</th><th class="num">Views</th><th class="num">Clicks</th><th class="num">Leads</th><th class="num">Per lead</th><th>Suggestion</th></tr></thead><tbody></tbody></table></div>
-    </section>
-
-    <div class="grid2">
-      <section class="card">
-        <h2>Cold email results</h2>
-        <p class="note" id="email-note"></p>
-        <table id="email"><tbody></tbody></table>
-      </section>
-      <section class="card">
-        <h2>Text (SMS) results</h2>
-        <p class="note">Texts sent from SimpleTexting and the 917 number.</p>
-        <table id="sms"><tbody></tbody></table>
-      </section>
-    </div>
-
-    <section class="card">
-      <h2>Website and ad form leads</h2>
-      <p class="note">Live from the apply form. Test entries left out.</p>
-      <div class="scroll"><table id="leads"><thead><tr><th>When</th><th>Name</th><th>Business</th><th>Phone</th><th>Email</th><th>Type</th><th>Wants</th><th>Sales a month</th><th>From</th><th>Status</th></tr></thead><tbody></tbody></table></div>
-    </section>
-
-    <section class="card">
-      <h2>Text replies</h2>
-      <p class="note">Live. Replies to the 917 number, newest first.</p>
-      <div class="scroll"><table id="texts"><thead><tr><th>When</th><th>Who</th><th>Phone</th><th>Message</th></tr></thead><tbody></tbody></table></div>
-    </section>
-
-    <section class="card">
-      <h2>Cold email and Messenger replies</h2>
-      <p class="note">From our notes. Updated by hand.</p>
-      <div class="scroll"><table id="replies"><thead><tr><th>Date</th><th>Where</th><th>Who</th><th>Business</th><th>What they said</th><th>Next step</th></tr></thead><tbody></tbody></table></div>
-    </section>
-
-    <details>
-      <summary>How the pause suggestions work</summary>
-      <p class="note">An ad that brought a lead is never paused. Dead: 1,000+ views and 1 click or fewer. Money with no leads: $40 or more spent and zero leads. The last running ad in an ad set is never paused. Ads already off are marked off.</p>
-    </details>
-    <p class="note" id="asof"></p>
-  </main>
+<div id="app" class="app hidden">
+  <div class="top"><div class="sig">Jennifer</div><button class="lock" id="lock">Lock</button></div>
+  <main id="view"></main>
+  <div class="foot" id="foot"></div>
 </div>
+
+<nav class="nav hidden" id="nav"><div>
+  <button data-tab="calls" class="on"><i>📞</i>Calls<span id="nb"></span></button>
+  <button data-tab="interested"><i>⭐</i>Interested</button>
+  <button data-tab="channels"><i>📊</i>Channels</button>
+</div></nav>
 
 <script>
 (function () {
   var API = 'https://goose-fund-flow.base44.app/functions/jenniferDashboard';
+  var D = null, tab = 'calls', sub = null, openAsk = {};
   var $ = function (id) { return document.getElementById(id); };
+  var digits = function (p) { var d = String(p || '').replace(/\D/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1); return d; };
+  var isUS = function (p) { return digits(p).length === 10 && !/^\+(?!1)/.test(String(p || '').trim()); };
   var num = function (v) { return +String(v == null ? '' : v).replace(/[$,]/g, '') || 0; };
-  var money = function (v) { return v == null ? '—' : '$' + (+v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-  var int = function (v) { return (+v).toLocaleString('en-US'); };
-  var when = function (s) { if (!s) return ''; var d = new Date(/Z|[+-]\d\d:?\d\d$/.test(s) ? s : String(s).replace(' ', 'T') + 'Z'); return isNaN(d) ? s : d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
-  var digits = function (p) { return String(p || '').replace(/\D/g, '').slice(-10); };
+  var money = function (v) { return '$' + Math.round(v).toLocaleString('en-US'); };
+  var ago = function (s) {
+    if (!s) return ''; var d = new Date(/Z|[+-]\d\d:?\d\d$/.test(s) ? s : String(s).replace(' ', 'T') + 'Z'); if (isNaN(d)) return '';
+    var h = (Date.now() - d) / 36e5; if (h < 1) return 'just now'; if (h < 24) return Math.round(h) + ' hours ago'; var days = Math.round(h / 24); return days === 1 ? 'yesterday' : days + ' days ago';
+  };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function add(parent) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) parent.appendChild(arguments[i]); return parent; }
 
-  function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
-  function row(tbody, cells) { var tr = document.createElement('tr'); cells.forEach(function (c) { var td = document.createElement('td'); if (c && c.node) td.appendChild(c.node); else td.textContent = c == null ? '' : c; if (c && c.cls) td.className = c.cls; if (c && c.text != null) td.textContent = c.text; tr.appendChild(td); }); tbody.appendChild(tr); }
-  function body(id) { var tb = $(id).querySelector('tbody'); tb.replaceChildren(); return tb; }
-  function empty(tb, cols, msg) { var tr = document.createElement('tr'); var td = el('td', msg, 'note'); td.colSpan = cols; tr.appendChild(td); tb.appendChild(tr); }
-
-  function review(ads) {
-    var active = {};
-    ads.forEach(function (a) { if (a.status === 'Active') active[a.ad_set] = (active[a.ad_set] || 0) + 1; });
-    return ads.map(function (a) {
-      var spend = num(a.spend), views = num(a.impressions), clicks = num(a.link_clicks), leads = num(a.leads), form = a.result_type === 'Lead form';
-      var s;
-      if (a.status !== 'Active') s = 'Already off';
-      else if (leads > 0) s = 'Keep: brought a lead';
-      else if (views >= 1000 && clicks <= 1) s = 'Pause: dead (views, no clicks)';
-      else if (spend >= 40 && leads === 0) s = 'Pause: $40+ and no leads';
-      else s = 'Keep watching';
-      if (s.indexOf('Pause') === 0 && active[a.ad_set] <= 1) s = 'Keep: last ad in its set';
-      return { ad: a.ad, status: a.status, spend: spend, views: views, clicks: clicks, leads: leads, result: form ? leads : clicks, form: form, cpl: form && leads ? spend / leads : null, s: s };
-    }).sort(function (a, b) { return b.spend - a.spend; });
+  // ---------- people: everyone who showed interest, one card each ----------
+  function sourceOf(l) {
+    if (l.channel === 'whatsapp') return 'WhatsApp';
+    if (/ad: fb/.test(l.source_page || '')) return 'Facebook ad';
+    return 'Website form';
+  }
+  function people() {
+    var map = {}, list = [];
+    function put(key, p) { if (map[key]) { var o = map[key]; o.notes = o.notes.concat(p.notes || []); if (String(p.name).length > String(o.name).length) o.name = p.name; if (p.realBiz && !o.realBiz) { o.business = p.business; o.realBiz = true; } else if (!o.business && p.business) o.business = p.business; return; } p.key = key; p.notes = p.notes || []; map[key] = p; list.push(p); }
+    (D.leads || []).forEach(function (l) {
+      if (!isUS(l.phone)) return; // overseas numbers on a US form are almost always junk
+      var bits = []; if (l.amount_range) bits.push('wants ' + l.amount_range); if (l.monthly_sales) bits.push('sales ' + l.monthly_sales + ' a month');
+      put(digits(l.phone), { name: l.full_name || 'No name', business: l.business_name || l.industry || '', realBiz: !!l.business_name, phone: digits(l.phone), from: sourceOf(l), when: l.created_date, notes: bits.length ? [bits.join(', ')] : [] });
+    });
+    (D.replies || []).forEach(function (r) {
+      if (/not removed|stop|unsubscribe/i.test((r.status || '') + ' ' + (r.what_they_said || '')) && !/interested/i.test(r.what_they_said || '')) return;
+      if (/Opt-out/i.test(r.status || '')) return;
+      put('n:' + (r.name || '').toLowerCase(), { name: r.name, business: r.business || '', phone: '', from: r.channel === 'Cold email' ? 'Cold email' : 'Facebook Messenger', when: r.date, notes: [r.what_they_said].filter(Boolean), noCall: /no unsolicited calls/i.test(r.what_they_said || '') });
+    });
+    var waByChat = {};
+    (D.wa || []).forEach(function (m) { if (m.role === 'them') { var k = digits(m.phone) || m.chat_id; if (!waByChat[k]) waByChat[k] = m; } });
+    Object.keys(waByChat).forEach(function (k) { var m = waByChat[k]; put(digits(m.phone) || ('wa:' + k), { name: m.name || 'WhatsApp chat', business: '', phone: digits(m.phone), from: 'WhatsApp', when: m.at, notes: [] }); });
+    // latest call result per person
+    var last = {};
+    (D.calls || []).forEach(function (c) { if (!last[c.person_key] || String(c.at) > String(last[c.person_key].at)) last[c.person_key] = c; });
+    list.forEach(function (p) { p.call = last[p.key] || null; p.texted = (D.texts || []).some(function (t) { return digits(t.from_number) === p.phone && p.phone; }); });
+    list.sort(function (a, b) { return String(b.when).localeCompare(String(a.when)); });
+    return list;
+  }
+  function stateOf(p) {
+    var o = p.call && p.call.outcome;
+    if (o === 'not_real' || o === 'talked_not_interested') return 'out';
+    if (o === 'talked_interested' || o === 'called_back') return 'talking';
+    if (o === 'left_message' || o === 'no_answer') return 'waiting';
+    return 'new';
   }
 
-  function render(d) {
-    var ads = review(d.meta_ads || []);
-    var spend = ads.reduce(function (t, a) { return t + a.spend; }, 0);
-    var metaLeads = ads.reduce(function (t, a) { return t + a.leads; }, 0);
-    var formAds = ads.filter(function (a) { return a.form; });
-    var formSpend = formAds.reduce(function (t, a) { return t + a.spend; }, 0);
-    var res = {}; (d.results || []).forEach(function (r) { res[r.metric] = r; });
-    var v = function (m) { return res[m] ? num(res[m].value) : 0; };
-    var leads = d.leads || [], texts = d.texts || [];
-    var pauses = ads.filter(function (a) { return a.s.indexOf('Pause') === 0; }).length;
+  function save(p, outcome) {
+    var pw = sessionStorage.getItem('jfdash');
+    D.calls = (D.calls || []).concat([{ person_key: p.key, name: p.name, outcome: outcome, at: new Date().toISOString() }]);
+    openAsk = {}; render();
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw, action: 'log_call', person_key: p.key, name: p.name, outcome: outcome }) })
+      .then(function (r) { if (!r.ok) throw 0; }).catch(function () { alertBar('That did not save. Check your signal and tap again.'); });
+  }
+  function alertBar(t) { var f = $('foot'); f.textContent = t; f.style.color = 'var(--red)'; }
 
-    $('takeaway').textContent = 'Meta has spent ' + money(spend) + ' for ' + metaLeads + ' form lead' + (metaLeads === 1 ? '' : 's') + '. Cold email has sent ' + int(v('Emails sent')) + ' emails with ' + v('Interested replies') + ' interested replies. ' + (pauses ? pauses + ' ad' + (pauses === 1 ? '' : 's') + ' look ready to pause.' : 'No ad needs pausing right now.');
+  function personCard(p, mode) {
+    var c = el('div', 'card');
+    add(c, el('div', 'name', p.name), p.business ? el('div', 'biz', p.business) : null);
+    var t = el('div'); add(t, el('span', 'tag' + (stateOf(p) === 'new' ? ' hot' : ''), p.from + (p.when ? ' · ' + ago(p.when) : '')));
+    add(c, t);
+    p.notes.forEach(function (n) { add(c, el('div', 'biz', n)); });
+    if (mode === 'call') {
+      var r = el('div', 'row');
+      var a = el('a', 'btn teal', 'Call ' + p.phone.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3')); a.href = 'tel:+1' + p.phone;
+      var b = el('button', 'btn ghost', 'I called them'); b.onclick = function () { openAsk = {}; openAsk[p.key] = 'step1'; render(); };
+      add(r, a, b); add(c, r);
+      if (openAsk[p.key] === 'step1') {
+        var q = el('div', 'ask'); add(q, el('p', null, 'What happened?'));
+        var r1 = el('div', 'row');
+        [['We spoke', function () { openAsk[p.key] = 'step2'; render(); }], ['Left a message', function () { save(p, 'left_message'); }], ['No answer', function () { save(p, 'no_answer'); }]].forEach(function (x) { var bb = el('button', 'btn light', x[0]); bb.onclick = x[1]; r1.appendChild(bb); });
+        add(q, r1); add(c, q);
+      }
+      if (openAsk[p.key] === 'step2') {
+        var q2 = el('div', 'ask'); add(q2, el('p', null, 'Are they interested?'));
+        var r2 = el('div', 'row');
+        [['Yes', 'talked_interested'], ['No', 'talked_not_interested'], ['Not a real lead', 'not_real']].forEach(function (x) { var bb = el('button', 'btn light', x[0]); bb.onclick = function () { save(p, x[1]); }; r2.appendChild(bb); });
+        add(q2, r2); add(c, q2);
+      }
+    }
+    if (mode === 'waiting') {
+      add(c, el('div', 'biz', (p.call.outcome === 'left_message' ? 'You left a message ' : 'No answer ') + ago(p.call.at) + '.'));
+      var r3 = el('div', 'row');
+      var b1 = el('button', 'btn teal', 'They got back to me'); b1.onclick = function () { openAsk = {}; openAsk[p.key] = 'step2'; render(); };
+      var a2 = el('a', 'btn ghost', 'Call again'); a2.href = 'tel:+1' + p.phone;
+      add(r3, b1, a2); add(c, r3);
+      if (openAsk[p.key] === 'step2') {
+        var q3 = el('div', 'ask'); add(q3, el('p', null, 'Are they interested?'));
+        var r4 = el('div', 'row');
+        [['Yes', 'talked_interested'], ['No', 'talked_not_interested']].forEach(function (x) { var bb = el('button', 'btn light', x[0]); bb.onclick = function () { save(p, x[1]); }; r4.appendChild(bb); });
+        add(q3, r4); add(c, q3);
+      }
+    }
+    if (mode === 'list') {
+      var s = stateOf(p), words = { 'new': 'Not called yet', waiting: 'Waiting to hear back', talking: 'Interested, keep going', out: 'Did not work out' }[s];
+      if (p.noCall) words = 'Email only, asked not to be called';
+      else if (!p.phone && s === 'new') words = 'No phone number yet';
+      add(c, el('div', 'done', words));
+    }
+    return c;
+  }
 
-    var tiles = $('tiles'); tiles.replaceChildren();
-    [['Meta ad spend', money(spend), 'Dec 1 to 19'], ['Cost per form lead', formAds.length && metaLeads ? money(formSpend / metaLeads) : '—', 'Lead form ads'],
-     ['Website leads', int(leads.length), 'Live, all time'], ['Emails sent', int(v('Emails sent')), v('Interested replies') + ' interested replies'],
-     ['Texts sent', int(v('Cold texts sent') + v('Instant text-backs sent')), int(texts.length) + ' replies']].forEach(function (t) {
-      var c = el('div', null, 'card tile'); c.appendChild(el('div', t[0], 'l')); c.appendChild(el('div', t[1], 'n')); c.appendChild(el('div', t[2], 's')); tiles.appendChild(c);
+  // ---------- pages ----------
+  function pageCalls(v, ps) {
+    var toCall = ps.filter(function (p) { return p.phone && !p.noCall && stateOf(p) === 'new'; });
+    var waiting = ps.filter(function (p) { return p.phone && stateOf(p) === 'waiting'; });
+    add(v, el('h1', null, toCall.length ? 'Calls waiting for you' : 'All calls done'));
+    var big = el('div', 'big', String(toCall.length)); add(v, big, el('p', 'lede', toCall.length === 1 ? 'person to call' : 'people to call'));
+    if (!toCall.length) { var e = el('div', 'empty'); add(e, el('div', null, 'Nice work. New people show up here as soon as they ask.')); add(v, e); }
+    toCall.forEach(function (p) { add(v, personCard(p, 'call')); });
+    if (waiting.length) { add(v, el('div', 'sec', 'Waiting to hear back (' + waiting.length + ')')); waiting.forEach(function (p) { add(v, personCard(p, 'waiting')); }); }
+  }
+  function pageInterested(v, ps) {
+    var going = ps.filter(function (p) { var s = stateOf(p); return s !== 'out'; });
+    var out = ps.filter(function (p) { return stateOf(p) === 'out'; });
+    add(v, el('h1', null, 'People who were interested'));
+    add(v, el('div', 'big', String(ps.length)), el('p', 'lede', 'business owners asked about cash so far'));
+    var st = el('div', 'stats');
+    var s1 = el('div', 'stat'); add(s1, el('b', null, String(going.length)), el('span', null, 'still going'));
+    var s2 = el('div', 'stat'); add(s2, el('b', null, String(out.length)), el('span', null, 'did not work out'));
+    add(st, s1, s2); add(v, st);
+    if (going.length) add(v, el('div', 'sec', 'Still going'));
+    going.forEach(function (p) { add(v, personCard(p, 'list')); });
+    if (out.length) add(v, el('div', 'sec', 'Did not work out'));
+    out.forEach(function (p) { add(v, personCard(p, 'list')); });
+  }
+  function results(metric) { var r = (D.results || []).filter(function (x) { return x.metric === metric; })[0]; return r ? num(r.value) : 0; }
+  function smsThreads() {
+    var names = {}; (D.leads || []).forEach(function (l) { if (l.phone) names[digits(l.phone)] = l.full_name; });
+    var by = {}; (D.texts || []).forEach(function (t) { var k = digits(t.from_number); (by[k] = by[k] || []).push(t); });
+    return Object.keys(by).map(function (k) { return { phone: k, name: names[k] || 'Unknown number', msgs: by[k].sort(function (a, b) { return String(a.received_at).localeCompare(String(b.received_at)); }) }; });
+  }
+  function waThreads() {
+    var by = {}; (D.wa || []).forEach(function (m) { (by[m.chat_id] = by[m.chat_id] || []).push(m); });
+    return Object.keys(by).map(function (k) { var ms = by[k].sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); }); var them = ms.filter(function (m) { return m.role === 'them'; })[0] || ms[0]; return { name: them.name || digits(them.phone) || 'WhatsApp chat', msgs: ms }; });
+  }
+  function pageChannels(v) {
+    if (sub) return pageChannel(v, sub);
+    add(v, el('h1', null, 'Where people come from'), el('p', 'lede', 'Tap a box to see the messages.'));
+    var ads = D.meta_ads || [], spend = ads.reduce(function (t, a) { return t + num(a.spend); }, 0), adLeads = ads.reduce(function (t, a) { return t + num(a.leads); }, 0);
+    var emailInterested = (D.replies || []).filter(function (r) { return r.channel === 'Cold email' && !/Opt-out/i.test(r.status || ''); }).length;
+    var th = smsThreads(), wt = waThreads();
+    var tiles = el('div', 'tiles');
+    [['email', '✉️', 'Emails', results('Emails sent').toLocaleString('en-US'), 'sent · ' + emailInterested + ' interested'],
+     ['sms', '💬', 'Texts', String(th.length), th.length === 1 ? 'person texted back' : 'people texted back'],
+     ['meta', '📣', 'Facebook ads', String(adLeads), (adLeads === 1 ? 'lead' : 'leads') + ' · ' + money(spend) + ' spent'],
+     ['wa', '🟢', 'WhatsApp', wt.length ? String(wt.length) : '—', wt.length ? 'chats' : 'getting set up']].forEach(function (x) {
+      var b = el('button', 'tile'); b.onclick = function () { sub = x[0]; render(); window.scrollTo(0, 0); };
+      var top = el('div'); add(top, el('div', 'ic', x[1]), el('div', 't', x[2]));
+      var bot = el('div'); add(bot, el('b', null, x[3]), el('span', null, x[4]));
+      add(b, top, bot); tiles.appendChild(b);
     });
-
-    var max = Math.max.apply(null, ads.map(function (a) { return a.spend; }).concat([1]));
-    var tb = body('ads');
-    ads.forEach(function (a) {
-      var wrapBar = el('div'); wrapBar.style.display = 'flex'; wrapBar.style.alignItems = 'center'; wrapBar.style.gap = '8px'; wrapBar.style.minWidth = '150px';
-      var b = el('div', null, 'bar' + (a.status === 'Active' ? '' : ' off')); b.style.width = Math.max(3, a.spend / max * 100) + 'px';
-      wrapBar.appendChild(b); wrapBar.appendChild(el('span', money(a.spend)));
-      var p = el('span', a.s, 'pill ' + (a.s.indexOf('Pause') === 0 ? 'bad' : a.s.indexOf('Keep: brought') === 0 ? 'ok' : a.s === 'Already off' ? '' : 'warn'));
-      row(tb, [a.ad, a.status, { node: wrapBar }, { text: int(a.views), cls: 'num' }, { text: int(a.clicks), cls: 'num' }, { text: a.form ? int(a.leads) : a.clicks + ' taps', cls: 'num' }, { text: money(a.cpl), cls: 'num' }, { node: p }]);
-    });
-
-    ['email', 'sms'].forEach(function (k) {
-      var tb2 = body(k), ch = k === 'email' ? 'Cold email' : 'Texts';
-      (d.results || []).filter(function (r) { return r.channel === ch; }).forEach(function (r) {
-        var info = el('div'); info.appendChild(el('div', r.metric)); info.appendChild(el('div', r.note + ' (as of ' + r.as_of + ')', 'note'));
-        row(tb2, [{ node: info }, { text: int(num(r.value)), cls: 'num' }]);
+    add(v, tiles);
+  }
+  function pageChannel(v, which) {
+    var back = el('button', 'back', '‹ Back'); back.onclick = function () { sub = null; render(); }; add(v, back);
+    if (which === 'email') {
+      add(v, el('h1', null, 'Emails'));
+      var st = el('div', 'stats');
+      [['Emails sent', results('Emails sent')], ['Replies', results('Replies') || (D.replies || []).length]].forEach(function (x) { var s = el('div', 'stat'); add(s, el('b', null, x[1].toLocaleString('en-US')), el('span', null, x[0])); st.appendChild(s); });
+      add(v, st, el('div', 'sec', 'People who wrote back'));
+      (D.replies || []).filter(function (r) { return r.channel === 'Cold email'; }).forEach(function (r) {
+        var c = el('div', 'card'); add(c, el('div', 'name', r.name), r.business ? el('div', 'biz', r.business) : null, el('div', 'msg them', r.what_they_said), el('div', 'when', r.date)); add(v, c);
       });
-    });
-    var sent = v('Emails sent'); $('email-note').textContent = sent ? 'Smartlead. Bounce rate about ' + (v('Bounced') / sent * 100).toFixed(1) + '%, interested reply rate about ' + (v('Interested replies') / sent * 100).toFixed(2) + '%.' : '';
+    }
+    if (which === 'sms') {
+      add(v, el('h1', null, 'Texts'), el('p', 'lede', 'People who texted back.'));
+      var th = smsThreads();
+      if (!th.length) add(v, el('div', 'empty', 'No text replies yet.'));
+      th.forEach(function (t) {
+        var c = el('div', 'card'); add(c, el('div', 'name', t.name), el('div', 'biz', t.phone.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3')));
+        t.msgs.forEach(function (m) { add(c, el('div', 'msg them', m.message)); });
+        add(c, el('div', 'when', 'Last text ' + ago(t.msgs[t.msgs.length - 1].received_at))); add(v, c);
+      });
+    }
+    if (which === 'meta') {
+      var ads = (D.meta_ads || []).slice().sort(function (a, b) { return num(b.spend) - num(a.spend); });
+      var spend = ads.reduce(function (t, a) { return t + num(a.spend); }, 0), leads = ads.reduce(function (t, a) { return t + num(a.leads); }, 0);
+      add(v, el('h1', null, 'Facebook ads'));
+      var st2 = el('div', 'stats');
+      [['spent', money(spend)], [leads === 1 ? 'lead' : 'leads', String(leads)]].forEach(function (x) { var s = el('div', 'stat'); add(s, el('b', null, x[1]), el('span', null, x[0])); st2.appendChild(s); });
+      add(v, st2, el('div', 'sec', 'Each ad'));
+      ads.forEach(function (a) {
+        var c = el('div', 'card'); var nm = String(a.ad || '').replace(/^[A-Z] \| /, '');
+        add(c, el('div', 'name', nm), el('div', 'biz', money(num(a.spend)) + ' spent · ' + num(a.leads) + ' ' + (num(a.leads) === 1 ? 'lead' : 'leads') + ' · ' + (a.status === 'Active' ? 'running' : 'stopped')));
+        add(v, c);
+      });
+    }
+    if (which === 'wa') {
+      add(v, el('h1', null, 'WhatsApp'));
+      var wt = waThreads();
+      if (!wt.length) add(v, el('div', 'empty', 'WhatsApp is almost ready. Chats will show here once it is switched on.'));
+      wt.forEach(function (t) {
+        var c = el('div', 'card'); add(c, el('div', 'name', t.name));
+        t.msgs.forEach(function (m) { add(c, el('div', 'msg ' + (m.role === 'them' ? 'them' : 'us'), m.text)); });
+        add(c, el('div', 'when', 'Last message ' + ago(t.msgs[t.msgs.length - 1].at))); add(v, c);
+      });
+    }
+  }
 
-    tb = body('leads');
-    if (!leads.length) empty(tb, 10, 'No leads yet.');
-    leads.forEach(function (l) {
-      var from = /ad: fb/.test(l.source_page || '') ? 'FB ad' : (l.source_domain || '') + (l.source_page ? ' (' + l.source_page + ')' : '');
-      row(tb, [when(l.created_date), l.full_name, l.business_name, l.phone, l.email, l.industry, l.amount_range, l.monthly_sales, from, l.status]);
-    });
-
-    var names = {}; leads.forEach(function (l) { if (l.phone) names[digits(l.phone)] = l.full_name; });
-    tb = body('texts');
-    if (!texts.length) empty(tb, 4, 'No text replies yet.');
-    texts.slice().sort(function (a, b) { return String(b.received_at).localeCompare(String(a.received_at)); }).forEach(function (t) {
-      row(tb, [when(t.received_at), names[digits(t.from_number)] || 'Unknown', t.from_number, t.message]);
-    });
-
-    tb = body('replies');
-    (d.replies || []).forEach(function (r) { row(tb, [r.date, r.channel, r.name, r.business, r.what_they_said, r.next_step]); });
-
-    var src = d.sources || {};
-    var say = function (label, s) { if (!s) return ''; return label + (s.from === 'auto' ? ' pulled automatically ' + when(s.at) : ' saved by hand ' + (s.at || '')) + (s.note ? ' (' + s.note + ')' : '') + '. '; };
-    $('asof').textContent = 'Leads and text replies are live. ' + say('Ad numbers', src.meta_ads) + say('Email numbers', src.email) + 'Loaded ' + new Date().toLocaleString('en-US') + '.';
+  function render() {
+    var v = $('view'); v.replaceChildren();
+    var ps = people();
+    var n = ps.filter(function (p) { return p.phone && !p.noCall && stateOf(p) === 'new'; }).length;
+    var nb = $('nb'); nb.replaceChildren(); if (n) nb.appendChild(el('span', 'badge', String(n)));
+    document.querySelectorAll('.nav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); });
+    if (tab === 'calls') pageCalls(v, ps);
+    if (tab === 'interested') pageInterested(v, ps);
+    if (tab === 'channels') pageChannels(v);
   }
 
   function load(pw) {
-    $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Checking…';
+    $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Opening…';
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) })
       .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
       .then(function (x) {
-        if (x.status === 401) { sessionStorage.removeItem('jfdash'); $('err').textContent = 'That password did not work.'; $('gate').classList.remove('hidden'); $('dash').classList.add('hidden'); return; }
-        if (!x.j.ok) throw new Error(x.j.error || 'error');
-        sessionStorage.setItem('jfdash', pw);
-        render(x.j);
-        $('gate').classList.add('hidden'); $('dash').classList.remove('hidden');
+        if (x.status === 401) { sessionStorage.removeItem('jfdash'); $('err').textContent = 'That password did not work.'; show(false); return; }
+        if (!x.j.ok) throw 0;
+        sessionStorage.setItem('jfdash', pw); D = x.j; show(true); render();
+        $('foot').style.color = ''; $('foot').textContent = 'Updated ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
       })
-      .catch(function () { $('err').textContent = 'Could not load right now. Try again in a minute.'; })
-      .then(function () { $('go').disabled = false; $('go').textContent = 'Open dashboard'; });
+      .catch(function () { $('err').textContent = 'Could not open right now. Try again in a minute.'; })
+      .then(function () { $('go').disabled = false; $('go').textContent = 'Open'; });
   }
+  function show(on) { $('gate').classList.toggle('hidden', on); $('app').classList.toggle('hidden', !on); $('nav').classList.toggle('hidden', !on); }
 
   $('gate').addEventListener('submit', function (e) { e.preventDefault(); load($('pw').value); });
-  $('refresh').addEventListener('click', function () { var pw = sessionStorage.getItem('jfdash'); if (pw) load(pw); });
-  $('logout').addEventListener('click', function () { sessionStorage.removeItem('jfdash'); $('pw').value = ''; $('dash').classList.add('hidden'); $('gate').classList.remove('hidden'); });
+  $('lock').addEventListener('click', function () { sessionStorage.removeItem('jfdash'); $('pw').value = ''; show(false); });
+  document.querySelectorAll('.nav button').forEach(function (b) { b.addEventListener('click', function () { tab = b.getAttribute('data-tab'); sub = null; openAsk = {}; render(); window.scrollTo(0, 0); }); });
+  document.addEventListener('visibilitychange', function () { var pw = sessionStorage.getItem('jfdash'); if (!document.hidden && pw && D) load(pw); });
   var saved = sessionStorage.getItem('jfdash'); if (saved) load(saved);
 })();
 </script>
