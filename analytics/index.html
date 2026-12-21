@@ -63,6 +63,13 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
 #gate{max-width:360px;margin:16vh auto 0;text-align:center;padding:0 16px}
 #gate input{width:100%;padding:15px;border:1px solid var(--line);border-radius:14px;font:inherit;margin:16px 0 10px;background:#fff}
 #gate .btn{width:100%}
+.pwrow{position:relative;margin:16px 0 10px}
+.pwrow input{margin:0!important;padding-right:56px!important}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:22px;padding:8px 10px;cursor:pointer}
+.rem{display:flex;align-items:center;gap:10px;justify-content:center;font-size:16px;margin:4px 0 14px}
+.rem input{width:22px!important;height:22px;margin:0!important;padding:0!important}
+.linkbtn{border:0;background:none;color:var(--navy);text-decoration:underline;font:inherit;font-size:15px;margin-top:14px;cursor:pointer}
+#gate p.note{color:var(--muted);font-size:15px}
 #err{color:var(--red);min-height:1.4em;font-size:15px;margin-top:8px}
 .hidden{display:none!important}
 .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:20px}
@@ -73,9 +80,21 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
   <div class="sig">Jennifer</div>
   <h1>Team page</h1>
   <input type="text" name="username" value="team" autocomplete="username" hidden>
-  <input id="pw" type="password" name="password" placeholder="Password" autocomplete="current-password" required>
+  <div class="pwrow"><input id="pw" type="password" name="password" placeholder="Password" autocomplete="current-password" required><button type="button" class="eye" id="eye" aria-label="Show password">👁</button></div>
+  <label class="rem"><input type="checkbox" id="rem" checked> Remember me on this phone</label>
   <button class="btn" type="submit" id="go">Open</button>
   <div id="err"></div>
+  <button type="button" class="linkbtn" id="forgot">Forgot password?</button>
+</form>
+
+<form id="resetf" class="hidden" autocomplete="on" style="max-width:360px;margin:16vh auto 0;text-align:center;padding:0 16px">
+  <div class="sig">Jennifer</div>
+  <h1>Pick a new password</h1>
+  <p class="note">At least 8 letters or numbers. Your phone can save it for you.</p>
+  <input type="text" name="username" value="team" autocomplete="username" hidden>
+  <div class="pwrow"><input id="npw" type="password" name="new-password" placeholder="New password" autocomplete="new-password" minlength="8" required style="width:100%;padding:15px;border:1px solid var(--line);border-radius:14px;font:inherit;background:#fff"><button type="button" class="eye" id="neye" aria-label="Show password">👁</button></div>
+  <button class="btn" type="submit" id="ngo" style="width:100%">Save and open</button>
+  <div id="nerr" style="color:var(--red);min-height:1.4em;font-size:15px;margin-top:8px"></div>
 </form>
 
 <div id="app" class="app hidden">
@@ -143,11 +162,16 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
     return 'new';
   }
 
+  // Sign-in is a token from the server, never the password: kept on the phone (Remember me) or only until the tab closes.
+  function getTok() { return localStorage.getItem('jfdash_t') || sessionStorage.getItem('jfdash_t'); }
+  function setTok(t, keep) { forget(); (keep ? localStorage : sessionStorage).setItem('jfdash_t', t); }
+  function forget() { localStorage.removeItem('jfdash_t'); sessionStorage.removeItem('jfdash_t'); sessionStorage.removeItem('jfdash'); }
+  function post(b) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j }; }); }); }
+
   function save(p, outcome) {
-    var pw = sessionStorage.getItem('jfdash');
     D.calls = (D.calls || []).concat([{ person_key: p.key, name: p.name, outcome: outcome, at: new Date().toISOString() }]);
     openAsk = {}; render();
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw, action: 'log_call', person_key: p.key, name: p.name, outcome: outcome }) })
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: getTok(), action: 'log_call', person_key: p.key, name: p.name, outcome: outcome }) })
       .then(function (r) { if (!r.ok) throw 0; }).catch(function () { alertBar('That did not save. Check your signal and tap again.'); });
   }
   function alertBar(t) { var f = $('foot'); f.textContent = t; f.style.color = 'var(--red)'; }
@@ -307,14 +331,16 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
     if (tab === 'channels') pageChannels(v);
   }
 
-  function load(pw) {
-    $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Opening…';
-    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) })
-      .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
+  function load(cred) {
+    $('err').style.color = ''; $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Opening…';
+    var keep = $('rem').checked;
+    var b = cred.token ? { token: cred.token } : { password: cred.password, remember: true };
+    return post(b)
       .then(function (x) {
-        if (x.status === 401) { sessionStorage.removeItem('jfdash'); $('err').textContent = 'That password did not work.'; show(false); return; }
+        if (x.status === 401) { forget(); $('err').textContent = cred.token ? 'Please sign in again.' : 'That password did not work.'; show(false); return; }
         if (!x.j.ok) throw 0;
-        sessionStorage.setItem('jfdash', pw); D = x.j; show(true); render();
+        if (x.j.token) setTok(x.j.token, keep);
+        D = x.j; show(true); render();
         $('foot').style.color = ''; $('foot').textContent = 'Updated ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
       })
       .catch(function () { $('err').textContent = 'Could not open right now. Try again in a minute.'; })
@@ -322,11 +348,33 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
   }
   function show(on) { $('gate').classList.toggle('hidden', on); $('app').classList.toggle('hidden', !on); $('nav').classList.toggle('hidden', !on); }
 
-  $('gate').addEventListener('submit', function (e) { e.preventDefault(); load($('pw').value); });
-  $('lock').addEventListener('click', function () { sessionStorage.removeItem('jfdash'); $('pw').value = ''; show(false); });
+  function eye(btn, input) { btn.addEventListener('click', function () { var on = input.type === 'password'; input.type = on ? 'text' : 'password'; btn.textContent = on ? '🙈' : '👁'; btn.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); }); }
+  eye($('eye'), $('pw')); eye($('neye'), $('npw'));
+  $('gate').addEventListener('submit', function (e) { e.preventDefault(); load({ password: $('pw').value }); });
+  $('lock').addEventListener('click', function () { forget(); $('pw').value = ''; show(false); });
+  $('forgot').addEventListener('click', function () {
+    $('forgot').disabled = true;
+    post({ action: 'forgot' }).then(function (x) {
+      $('err').style.color = x.j.ok ? 'var(--teal)' : '';
+      $('err').textContent = x.j.ok ? 'We emailed a link to Shimshon. Open it to pick a new password.' : 'Could not send right now. Try again in a minute.';
+    }).catch(function () { $('err').textContent = 'Could not send right now. Try again in a minute.'; })
+      .then(function () { setTimeout(function () { $('forgot').disabled = false; }, 30000); });
+  });
+  var rt = (location.hash.match(/reset=([0-9a-f]{64})/) || [])[1];
+  if (rt) { $('gate').classList.add('hidden'); $('resetf').classList.remove('hidden'); }
+  $('resetf').addEventListener('submit', function (e) {
+    e.preventDefault(); $('nerr').textContent = '';
+    if ($('npw').value.length < 8) { $('nerr').textContent = 'Use at least 8 letters or numbers.'; return; }
+    $('ngo').disabled = true;
+    post({ action: 'reset', reset_token: rt, new_password: $('npw').value }).then(function (x) {
+      if (!x.j.ok) { $('nerr').textContent = x.j.error === 'link expired' ? 'This link has expired. Go back and tap Forgot password again.' : 'Could not save. Try again.'; return; }
+      history.replaceState(null, '', location.pathname);
+      $('resetf').classList.add('hidden'); setTok(x.j.token, true); load({ token: x.j.token });
+    }).catch(function () { $('nerr').textContent = 'Could not save. Try again.'; }).then(function () { $('ngo').disabled = false; });
+  });
   document.querySelectorAll('.nav button').forEach(function (b) { b.addEventListener('click', function () { tab = b.getAttribute('data-tab'); sub = null; openAsk = {}; render(); window.scrollTo(0, 0); }); });
-  document.addEventListener('visibilitychange', function () { var pw = sessionStorage.getItem('jfdash'); if (!document.hidden && pw && D) load(pw); });
-  var saved = sessionStorage.getItem('jfdash'); if (saved) load(saved);
+  document.addEventListener('visibilitychange', function () { var t = getTok(); if (!document.hidden && t && D) load({ token: t }); });
+  var saved = getTok(); if (saved && !rt) load({ token: saved });
 })();
 </script>
 </body>
