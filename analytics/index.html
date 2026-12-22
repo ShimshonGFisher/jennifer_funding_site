@@ -161,8 +161,9 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
     });
     (D.replies || []).forEach(function (r) {
       if (/not removed|stop|unsubscribe/i.test((r.status || '') + ' ' + (r.what_they_said || '')) && !/interested/i.test(r.what_they_said || '')) return;
-      if (/Opt-out/i.test(r.status || '')) return;
-      put('n:' + (r.name || '').toLowerCase(), { name: r.name, business: r.business || '', phone: '', email: emailOf(r), from: r.channel === 'Cold email' ? 'Cold email' : 'Facebook Messenger', when: r.date, notes: [r.what_they_said].filter(Boolean), noCall: /no unsolicited calls/i.test(r.what_they_said || '') });
+      if (/Opt-out|Auto reply/i.test(r.status || '')) return;
+      var rp = digits(r.phone), usPhone = isUS(r.phone) && /^\d{10}$/.test(rp);
+      put(usPhone ? rp : 'n:' + (r.name || '').toLowerCase(), { name: r.name, business: r.business || '', realBiz: !!r.business, phone: usPhone ? rp : '', email: emailOf(r), from: r.channel === 'Cold email' ? 'Cold email' : 'Facebook Messenger', when: r.date, notes: [r.what_they_said].filter(Boolean), noCall: /no unsolicited calls/i.test(r.what_they_said || '') });
     });
     var waByChat = {};
     (D.wa || []).forEach(function (m) { if (m.role === 'them') { var k = digits(m.phone) || m.chat_id; if (!waByChat[k]) waByChat[k] = m; } });
@@ -405,7 +406,7 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
     if (sub) return pageChannel(v, sub);
     add(v, el('h1', null, 'Where people come from'), el('p', 'lede', 'Tap a box to see the messages.'));
     var ads = D.meta_ads || [], spend = ads.reduce(function (t, a) { return t + num(a.spend); }, 0), adLeads = ads.reduce(function (t, a) { return t + num(a.leads); }, 0);
-    var emailInterested = (D.replies || []).filter(function (r) { return r.channel === 'Cold email' && !/Opt-out/i.test(r.status || ''); }).length;
+    var emailInterested = (D.replies || []).filter(function (r) { return r.channel === 'Cold email' && !/Opt-out|Auto reply/i.test(r.status || ''); }).length;
     var th = smsThreads(), wt = waThreads();
     var tiles = el('div', 'tiles');
     [['email', '✉️', 'Emails', results('Emails sent').toLocaleString('en-US'), 'sent · ' + emailInterested + ' interested'],
@@ -426,8 +427,11 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
       var st = el('div', 'stats');
       [['Emails sent', results('Emails sent')], ['Replies', results('Replies') || (D.replies || []).length]].forEach(function (x) { var s = el('div', 'stat'); add(s, el('b', null, x[1].toLocaleString('en-US')), el('span', null, x[0])); st.appendChild(s); });
       add(v, st, el('div', 'sec', 'People who wrote back'));
-      (D.replies || []).filter(function (r) { return r.channel === 'Cold email'; }).forEach(function (r) {
-        var c = el('div', 'card'); add(c, el('div', 'name', r.name), r.business ? el('div', 'biz', r.business) : null, el('div', 'msg them', r.what_they_said), el('div', 'when', r.date), emailReply(emailOf(r), r.name)); add(v, c);
+      var allEm = (D.replies || []).filter(function (r) { return r.channel === 'Cold email'; });
+      var other = allEm.filter(function (r) { return /Opt-out|Auto reply/i.test(r.status || ''); }).length;
+      if (other) add(v, el('p', 'lede', other + ' other replies were out-of-office notes or people asking to stop. Those are left out.'));
+      allEm.filter(function (r) { return !/Opt-out|Auto reply/i.test(r.status || ''); }).forEach(function (r) {
+        var c = el('div', 'card'); add(c, el('div', 'name', r.name), r.business ? el('div', 'biz', r.business) : null, el('div', 'msg them', r.what_they_said), el('div', 'when', r.date), /no unsolicited calls/i.test(r.what_they_said || '') ? null : callRow(r.phone || ''), /no unsolicited calls/i.test(r.what_they_said || '') ? null : msgRow(r.phone || ''), emailReply(emailOf(r), r.name)); add(v, c);
       });
     }
     if (which === 'sms') {
