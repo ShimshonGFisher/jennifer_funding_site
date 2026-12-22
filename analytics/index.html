@@ -462,7 +462,7 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
       var th = smsThreads();
       if (!th.length) add(v, el('div', 'empty', 'No text replies yet.'));
       th.forEach(function (t) {
-        var c = el('div', 'card'); add(c, el('div', 'name', t.name), el('div', 'biz', t.phone.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3')));
+        var c = el('div', 'card'); add(c, el('div', 'name', t.name), el('div', 'biz', t.phone.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3')), D.text_people && D.text_people[t.phone] && D.text_people[t.phone].extra ? el('div', 'biz', D.text_people[t.phone].extra) : null);
         t.msgs.forEach(function (m) { add(c, el('div', 'msg them', m.message)); });
         add(c, el('div', 'when', 'Last text ' + ago(t.msgs[t.msgs.length - 1].received_at)), callRow(t.raw), msgRow(t.raw)); add(v, c);
       });
