@@ -191,7 +191,7 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
       if (c.last_advance) notes.push('Took a ' + c.last_advance + ' advance' + (c.advance_date ? ' in ' + c.advance_date : ''));
       if (c.state) notes.push(c.state + (c.time_zone ? ' (' + c.time_zone.replace(/^.*\//, '').replace('_', ' ') + ' time)' : ''));
       if (c.other_phones) notes.push('Other numbers: ' + c.other_phones);
-      return { key: d, name: c.owner || c.business, business: c.owner ? c.business : '', phone: d, from: 'Call list', when: '', day: c.day, n: c.n, notes: notes, call: last[d] || null, isList: true };
+      return { key: d, name: c.owner || c.business, business: c.owner ? c.business : '', phone: d, from: 'Call list', when: '', day: c.day, n: c.n, notes: notes, call: last[d] || null, isList: true, tz: c.time_zone || '' };
     }).sort(function (a, b) { return String(a.day).localeCompare(String(b.day)) || (a.n - b.n); });
   }
 
@@ -286,12 +286,30 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
     add(w, ta, add(el('div', 'row'), sv, ar));
     add(c, w);
   }
+  // Is it a fair hour to phone this person? 9 AM to 8 PM where they are. No zone known: New York time.
+  function callWindow(tz) {
+    var zone = tz ? (tz.indexOf('/') > -1 ? tz : 'America/' + tz) : 'America/New_York';
+    try {
+      var now = new Date();
+      var parts = new Intl.DateTimeFormat('en-US', { timeZone: zone, hour: 'numeric', minute: '2-digit', hour12: false }).format(now).split(':');
+      var h = (+parts[0]) % 24, m = +parts[1];
+      var there = new Intl.DateTimeFormat('en-US', { timeZone: zone, hour: 'numeric', minute: '2-digit' }).format(now);
+      if (h >= 9 && h < 20) return { ok: true, text: 'OK to call now. It is ' + there + ' there.' };
+      var wait = (h < 9 ? (9 - h) * 60 : (33 - h) * 60) - m;
+      var open = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(new Date(now.getTime() + wait * 60000));
+      return { ok: false, text: (h < 9 ? 'Too early there' : 'Too late there') + ' (' + there + '). Call after ' + open + ' your time.' };
+    } catch (e) { return null; }
+  }
   function personCard(p, mode) {
     var c = el('div', 'card');
     add(c, el('div', 'name', p.name), p.business ? el('div', 'biz', p.business) : null);
     var t = el('div'); add(t, el('span', 'tag' + (stateOf(p) === 'new' ? ' hot' : ''), p.from + (p.when ? ' · ' + ago(p.when) : '')));
     add(c, t);
     p.notes.forEach(function (n) { add(c, el('div', 'biz', n)); });
+    if (p.phone && !p.noCall && /^\d{10}$/.test(digits(p.phone)) && (mode === 'call' || mode === 'waiting')) {
+      var cw = callWindow(p.tz);
+      if (cw) { var cwEl = el('div', 'biz', cw.text); cwEl.style.fontWeight = '700'; cwEl.style.color = cw.ok ? '#0a7d5a' : '#b3261e'; add(c, cwEl); }
+    }
     if (mode === 'call') {
       var r = el('div', 'row');
       var a = el('a', 'btn teal', 'Call ' + p.phone.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3')); a.href = 'tel:+1' + p.phone;
