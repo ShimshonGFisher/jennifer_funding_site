@@ -401,7 +401,7 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
   function smsThreads() {
     var names = {}; (D.leads || []).forEach(function (l) { if (l.phone) names[digits(l.phone)] = l.full_name; });
     var by = {}, raw = {}; (D.texts || []).forEach(function (t) { var k = digits(t.from_number); raw[k] = t.from_number; (by[k] = by[k] || []).push(t); });
-    return Object.keys(by).map(function (k) { return { phone: k, raw: raw[k], name: names[k] || 'Unknown number', msgs: by[k].sort(function (a, b) { return String(a.received_at).localeCompare(String(b.received_at)); }) }; });
+    return Object.keys(by).map(function (k) { return { phone: k, raw: raw[k], name: names[k] || (D.text_people && D.text_people[k] ? [D.text_people[k].name, D.text_people[k].business].filter(Boolean).join(', ') : '') || 'Unknown number', msgs: by[k].sort(function (a, b) { return String(a.received_at).localeCompare(String(b.received_at)); }) }; });
   }
   function waThreads() {
     var by = {}; (D.wa || []).forEach(function (m) { (by[m.chat_id] = by[m.chat_id] || []).push(m); });
