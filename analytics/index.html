@@ -348,6 +348,11 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
     add(v, el('div', 'big', String(total)), el('p', 'lede', total === 1 ? 'person to call' : 'people to call'));
     if (!total) { var e = el('div', 'empty'); add(e, el('div', null, 'Nice work. New people show up here as soon as they ask.')); add(v, e); }
     if (toCall.length) { add(v, el('div', 'sec', 'People who asked us (call first)')); toCall.forEach(function (p) { add(v, personCard(p, 'call')); }); }
+    var emailOnly = ps.filter(function (p) { return !p.phone && p.email && !p.noCall && stateOf(p) === 'new'; });
+    if (emailOnly.length) {
+      add(v, el('div', 'sec', 'Wrote back by email, no phone yet (' + emailOnly.length + ')'));
+      emailOnly.forEach(function (p) { p.notes = p.notes.concat(['Reply by email and ask for the best number to call.']); add(v, personCard(p, 'list')); });
+    }
     if (waiting.length) { add(v, el('div', 'sec', 'Tried, no answer yet (' + waiting.length + ')')); waiting.forEach(function (p) { add(v, personCard(p, 'waiting')); }); }
     var fu = ps.concat(lp).filter(function (p) { var f = followDue(p); return f && f.due <= String(D.today || ''); });
     if (fu.length) {
