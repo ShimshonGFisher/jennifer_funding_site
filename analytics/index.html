@@ -168,6 +168,14 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
     var waByChat = {};
     (D.wa || []).forEach(function (m) { if (m.role === 'them') { var k = digits(m.phone) || m.chat_id; if (!waByChat[k]) waByChat[k] = m; } });
     Object.keys(waByChat).forEach(function (k) { var m = waByChat[k]; put(digits(m.phone) || ('wa:' + k), { name: m.name || 'WhatsApp chat', business: '', phone: digits(m.phone), from: 'WhatsApp', when: m.at, notes: [] }); });
+    // Everyone who texted back, unless they asked us to stop.
+    smsThreads().forEach(function (t) {
+      if (!isUS(t.raw) || !/^\d{10}$/.test(t.phone) || t.msgs.some(function (m) { return /\b(stop|unsubscribe|remove me|wrong number|not interested)\b|^\s*no\.?\s*$/i.test(m.message || ''); })) return;
+      var c = (D.text_people || {})[t.phone] || {}, m = t.msgs[t.msgs.length - 1];
+      put(t.phone, { name: c.name || c.business || t.name, business: c.name ? c.business || '' : '', realBiz: !!c.business, phone: t.phone, from: 'Texted back', when: m.received_at, notes: ['Texted: "' + m.message + '"', c.extra].filter(Boolean) });
+    });
+    // Calls Yonatan added himself (someone who was not on any list).
+    (D.calls || []).forEach(function (c) { if (/^m:\d{10}$/.test(c.person_key)) put(c.person_key, { name: c.name, business: '', phone: c.person_key.slice(2), from: 'You added', when: c.at, notes: [] }); });
     // latest call result per person
     var last = lastCalls();
     list.forEach(function (p) { p.call = last[p.key] || null; p.texted = (D.texts || []).some(function (t) { return digits(t.from_number) === p.phone && p.phone; }); });
@@ -185,7 +193,7 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
   // ---------- daily call list: past cash advance takers, picked for Yonatan each day ----------
   function listPeople() {
     var last = lastCalls();
-    var seen = {};
+    var seen = {}; people().forEach(function (p) { if (p.phone) seen[p.phone] = 1; }); // already shown as someone who asked us
     return (D.call_list || []).filter(function (c) { var d = digits(c.phone); if (!/^\d{10}$/.test(d) || seen[d]) return false; seen[d] = 1; return true; }).map(function (c) {
       var d = digits(c.phone), notes = [];
       if (c.last_advance) notes.push('Took a ' + c.last_advance + ' advance' + (c.advance_date ? ' in ' + c.advance_date : ''));
@@ -355,6 +363,33 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
     return c;
   }
 
+  // ---------- log a call with someone who is not on any list ----------
+  var addOpen = false, addDraft = { name: '', phone: '', note: '' };
+  function addCall() {
+    var box = el('div', 'card');
+    if (!addOpen) { var o = el('button', 'btn ghost', '+ Log a call with someone else'); o.onclick = function () { addOpen = true; render(); }; return add(box, add(el('div', 'row'), o)); }
+    var w = el('div', 'reply'), err = el('div', 'note');
+    add(box, el('div', 'name', 'Who did you speak to?'));
+    [['name', 'Name and business', 'text'], ['phone', 'Phone number', 'tel'], ['note', 'Note (you can skip this)', 'text']].forEach(function (f) {
+      var i = el('textarea'); i.rows = 1; i.placeholder = f[1]; i.setAttribute('aria-label', f[1]); i.setAttribute('inputmode', f[2]); i.style.minHeight = '48px'; i.value = addDraft[f[0]]; i.oninput = function () { addDraft[f[0]] = i.value; }; add(w, i);
+    });
+    var r = el('div', 'row');
+    [['Interested', 'talked_interested'], ['Not interested', 'talked_not_interested'], ['No answer', 'no_answer']].forEach(function (x) {
+      var b = el('button', 'btn light', x[0]);
+      b.onclick = function () {
+        var d = digits(addDraft.phone), nm = addDraft.name.trim();
+        if (!nm || !/^\d{10}$/.test(d)) { err.textContent = !nm ? 'Add a name first.' : 'Add a 10 digit US phone number.'; err.style.color = 'var(--red)'; return; }
+        var known = people().concat(listPeople()).filter(function (p) { return p.phone === d; })[0], note = addDraft.note.trim();
+        addOpen = false; addDraft = { name: '', phone: '', note: '' };
+        save(known || { key: 'm:' + d, name: nm }, x[1], note);
+      };
+      r.appendChild(b);
+    });
+    var cancel = el('button', 'btn ghost', 'Cancel'); cancel.onclick = function () { addOpen = false; render(); };
+    add(w, r, err, add(el('div', 'row'), cancel));
+    return add(box, w);
+  }
+
   // ---------- pages ----------
   function pageCalls(v, ps) {
     var toCall = ps.filter(function (p) { return p.phone && !p.noCall && stateOf(p) === 'new'; });
@@ -365,6 +400,7 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
     add(v, el('h1', null, total ? 'Calls waiting for you' : 'All calls done'));
     add(v, el('div', 'big', String(total)), el('p', 'lede', total === 1 ? 'person to call' : 'people to call'));
     if (!total) { var e = el('div', 'empty'); add(e, el('div', null, 'Nice work. New people show up here as soon as they ask.')); add(v, e); }
+    add(v, addCall());
     if (toCall.length) { add(v, el('div', 'sec', 'People who asked us (call first)')); toCall.forEach(function (p) { add(v, personCard(p, 'call')); }); }
     var emailOnly = ps.filter(function (p) { return !p.phone && p.email && !p.noCall && stateOf(p) === 'new'; });
     if (emailOnly.length) {
@@ -433,7 +469,7 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
     var th = smsThreads(), wt = waThreads();
     var tiles = el('div', 'tiles');
     [['email', '✉️', 'Emails', results('Emails sent').toLocaleString('en-US'), 'sent · ' + emailInterested + ' interested'],
-     ['sms', '💬', 'Texts', String(th.length), th.length === 1 ? 'person texted back' : 'people texted back'],
+     ['sms', '💬', 'Texts', D.people_texted ? D.people_texted.toLocaleString('en-US') : String(th.length), D.people_texted ? 'people texted · ' + th.length + ' wrote back' : th.length === 1 ? 'person texted back' : 'people texted back'],
      ['meta', '📣', 'Facebook ads', String(adLeads), (adLeads === 1 ? 'lead' : 'leads') + ' · ' + money(spend) + ' spent'],
      ['wa', '🟢', 'WhatsApp', wt.length ? String(wt.length) : '—', wt.length ? 'chats' : 'getting set up']].forEach(function (x) {
       var b = el('button', 'tile'); b.onclick = function () { sub = x[0]; render(); window.scrollTo(0, 0); };
@@ -449,7 +485,13 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
       add(v, el('h1', null, 'Emails'));
       var st = el('div', 'stats');
       [['Emails sent', results('Emails sent')], ['Replies', results('Replies') || (D.replies || []).length]].forEach(function (x) { var s = el('div', 'stat'); add(s, el('b', null, x[1].toLocaleString('en-US')), el('span', null, x[0])); st.appendChild(s); });
-      add(v, st, el('div', 'sec', 'People who wrote back'));
+      add(v, st);
+      if (D.email_days) {
+        var sd = el('div', 'stats');
+        [['Sent today', D.email_days.today], ['Sent yesterday', D.email_days.yesterday]].forEach(function (x) { if (x[1] == null) return; var s = el('div', 'stat'); add(s, el('b', null, x[1].toLocaleString('en-US')), el('span', null, x[0])); sd.appendChild(s); });
+        add(v, sd);
+      }
+      add(v, el('div', 'sec', 'People who wrote back'));
       var allEm = (D.replies || []).filter(function (r) { return r.channel === 'Cold email'; });
       var other = allEm.filter(function (r) { return /Opt-out|Auto reply/i.test(r.status || ''); }).length;
       if (other) add(v, el('p', 'lede', other + ' other replies were out-of-office notes or people asking to stop. Those are left out.'));
