@@ -592,13 +592,13 @@ body.typing .nav{display:none}
       var msg = ta.value.trim();
       if (!msg) { note.textContent = 'Write your answer first.'; note.style.color = 'var(--red)'; ta.focus(); return; }
       send.disabled = true; send.textContent = 'Sending…'; note.textContent = '';
-      post({ token: getTok(), action: 'reply', channel: ch, email: p.email || '', phone: p.phone || '', name: p.name, business: p.business || '', person_key: p.key, message: msg }).then(function (x) {
+      post({ token: getTok(), action: 'reply', channel: ch, email: p.email || '', phone: p.phone || '', name: p.name, business: p.business || '', person_key: p.key, source: p.from || '', message: msg }).then(function (x) {
         if (!x.j || !x.j.ok) throw (x.j && x.j.error) || 'failed';
         var now = new Date().toISOString();
         (th.msgs = th.msgs || []).push({ dir: 'out', ch: ch, at: now, text: x.j.sent_text || msg });
         D.calls = (D.calls || []).concat([{ person_key: p.key, name: p.name, outcome: 'note', at: now, note: 'You replied by ' + ch + ': "' + msg + '"', auto_text: 'manual reply' }]);
         draft[p.key] = ''; PAUSED[p.key] = true;
-        sendNote[p.key] = 'Sent. The automatic messages to ' + first + ' have stopped, so it is just you now.' + (x.j.direct ? ' If ' + first + ' writes back, it comes to the Jennifer Funding mailbox, not to this page.' : '');
+        sendNote[p.key] = 'Sent. The automatic messages to ' + first + ' have stopped, so it is just you now.' + (x.j.direct ? ' If ' + first + ' writes back by email, it will not show on this page yet.' : '');
         render(); window.scrollTo(0, document.body.scrollHeight);
       }).catch(function (e) {
         note.style.color = 'var(--red)';
@@ -608,7 +608,7 @@ body.typing .nav{display:none}
         send.disabled = false; send.textContent = ch === 'email' ? 'Send email' : 'Send text';
       });
     });
-    add(w, ta, el('div', 'prev', (ch === 'email' ? 'Goes by email from ' + (th.direct ? 'Jennifer Funding' : th.sender) + '. ' : 'Goes by text from our 917 number. ') + 'We add the ending for you:\n' + ending), send, note);
+    add(w, ta, el('div', 'prev', (ch === 'email' ? 'Goes by email from ' + (th.from_label || th.sender) + '. ' : 'Goes by text from our 917 number. ') + 'We add the ending for you:\n' + ending), send, note);
     return w;
   }
   function resume(p) {
