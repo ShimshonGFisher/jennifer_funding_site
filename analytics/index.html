@@ -189,7 +189,7 @@ body.typing .nav{display:none}
 <script>
 (function () {
   var API = 'https://goose-fund-flow.base44.app/functions/jenniferDashboard';
-  var PAUSE = 'Jonathan replied from the team page';
+  var FB_INBOX = 'https://business.facebook.com/latest/inbox/messenger'; // the Jennifer Funding page's Messenger inbox
   var TEST = /[#&?]test\b/.test(location.hash + location.search); // our own test rows only show with #test
   var D = null, tab = 'calls', stack = [], skipPop = 0, openAsk = {}, ALL = [], LIST = [];
   var TH = {}, PAUSED = {}, chan = {}, draft = {}, sendNote = {}, more = {}, showOut = false, pastShown = 30;
@@ -274,7 +274,12 @@ body.typing .nav{display:none}
     if (l.amount_range) bits.push(/^Asked for/.test(l.amount_range) ? l.amount_range : 'Wants ' + l.amount_range);
     if (l.monthly_sales) bits.push('sales ' + l.monthly_sales + ' a month');
     return { name: l.full_name || 'No name', business: l.business_name || l.industry || '', realBiz: !!l.business_name, phone: isUS(l.phone) ? digits(l.phone) : '', email: emailOf(l),
-      from: sourceOf(l), when: iso(l.created_date), notes: bits.length ? [bits.join(', ')] : [], docs: l.docs || [], paused: l.stop_reason === PAUSE, amount: l.amount_text || l.amount_range || '', lstatus: l.status || '' };
+      from: sourceOf(l), when: iso(l.created_date), notes: bits.length ? [bits.join(', ')] : [], docs: l.docs || [], paused: false, amount: l.amount_text || l.amount_range || '', lstatus: l.status || '' };
+  }
+  // Automatic messages are stopped for someone when the server holds a stop mark for their phone or email.
+  function isStopped(p, why) {
+    var em = String(p.email || '').toLowerCase();
+    return (D.stops || []).some(function (x) { return x.why === why && ((p.phone && x.id === p.phone) || (em && x.id === em)); });
   }
   function people() {
     var map = {}, list = [], byEmail = {};
@@ -330,7 +335,7 @@ body.typing .nav{display:none}
     // Calls Yonatan added himself (someone who was not on any list).
     (D.calls || []).forEach(function (c) { if (/^m:\d{10}$/.test(c.person_key)) put(c.person_key, { name: c.name, business: '', phone: c.person_key.slice(2), from: 'You added', when: iso(c.at), notes: [] }); });
     var last = lastCalls();
-    list.forEach(function (p) { p.call = last[p.key] || null; if (PAUSED[p.key] != null) p.paused = PAUSED[p.key]; });
+    list.forEach(function (p) { p.call = last[p.key] || null; p.paused = PAUSED[p.key] != null ? PAUSED[p.key] : isStopped(p, 'replied'); });
     return list;
   }
   // Past clients: the call list picked for Yonatan (people who took an advance before).
@@ -342,7 +347,7 @@ body.typing .nav{display:none}
       if (c.last_advance) notes.push('Took a ' + c.last_advance + ' advance' + (c.advance_date ? ' in ' + c.advance_date : ''));
       if (c.state) notes.push(c.state + (c.time_zone ? ' (' + c.time_zone.replace(/^.*\//, '').replace('_', ' ') + ' time)' : ''));
       if (c.other_phones) notes.push('Other numbers: ' + c.other_phones);
-      return { key: d, name: c.owner || c.business, business: c.owner ? c.business : '', phone: d, from: 'Past client', when: '', day: c.day, n: c.n, notes: notes, docs: [], call: last[d] || null, isList: true, tz: c.time_zone || '', paused: PAUSED[d] || false };
+      return { key: d, name: c.owner || c.business, business: c.owner ? c.business : '', phone: d, from: 'Past client', when: '', day: c.day, n: c.n, notes: notes, docs: [], call: last[d] || null, isList: true, tz: c.time_zone || '', paused: PAUSED[d] != null ? PAUSED[d] : isStopped({ phone: d }, 'replied') };
     }).sort(function (a, b) { return String(a.day).localeCompare(String(b.day)) || (a.n - b.n); });
   }
   // Where a past client stands in the calling: new, waiting (tried, no answer), talking, out.
@@ -524,6 +529,13 @@ body.typing .nav{display:none}
     else if (th.failed) add(box, el('div', 'empty', 'Could not get the messages.'), btn('ghost wide', 'Try again', function () { TH[p.key] = null; render(); }));
     else {
       var msgs = (th.msgs || []).slice();
+      (D.calls || []).forEach(function (c) { // answers sent from this page that the mail or text history does not show
+        if (c.person_key !== p.key || c.auto_text !== 'manual reply') return;
+        var mm = /^You replied by (email|text): "([\s\S]*?)"?$/.exec(c.note || ''); if (!mm) return;
+        var t = Date.parse(c.at);
+        if (msgs.some(function (x) { return x.dir !== 'in' && Math.abs(Date.parse(x.at) - t) < 5 * 60000; })) return;
+        msgs.push({ dir: 'out', ch: mm[1], at: c.at, text: mm[2] });
+      });
       if (!msgs.some(function (m) { return m.dir === 'in'; }) && p.said) msgs.push({ dir: 'in', ch: p.from === 'Cold email' ? 'email' : p.from === 'Texted back' ? 'text' : '', at: p.saidAt, text: p.said });
       msgs.sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); });
       if (!msgs.length) add(box, el('div', 'empty', 'No messages with ' + first + ' yet.'));
@@ -553,12 +565,14 @@ body.typing .nav{display:none}
     var w = el('div', 'card reply');
     var canE = !!(th.can_email && p.email), canT = !!(th.can_text && p.phone);
     if (th.opted_out) return add(w, el('div', 'biz', first + ' asked us to stop, so there is nothing to send.'));
-    if (!canE && !canT) {
-      var why = p.from === 'Facebook Messenger' ? 'This chat is on Facebook Messenger. You can\'t answer it from here yet.'
-        : p.from === 'WhatsApp' ? 'This chat is on WhatsApp. You can\'t answer it from here yet.'
-        : p.phone && !p.noCall ? 'You can\'t write to ' + first + ' from here yet. Call instead.' : 'You can\'t write to ' + first + ' from here yet.';
-      add(w, el('div', 'biz', why));
-      if (p.phone && !p.noCall) add(w, callRow(p.phone));
+    if (!canE && !canT) { // no email and no text from here: show the next best way, never a dead end
+      var fb = p.from === 'Facebook Messenger', canCall = !!(p.phone && !p.noCall && callRow(p.phone));
+      add(w, el('p', 'asktitle', 'Answer ' + first));
+      if (fb) add(w, el('div', 'biz', first + ' wrote to us on Facebook Messenger. Answer there.'),
+        add(el('div', 'row'), withIco(link('btn teal bigbtn', 'Open Facebook messages', FB_INBOX, true), 'bubble', 20)));
+      if (canCall) add(w, el('div', 'biz', fb ? 'Or reach ' + first + ' by phone.' : first + ' has not agreed to texts, so call or WhatsApp.'), callRow(p.phone),
+        add(el('div', 'row'), withIco(link('btn ghost bigbtn', 'WhatsApp ' + first, 'https://wa.me/1' + p.phone, true), 'chat', 20)));
+      if (!fb && !canCall) add(w, el('div', 'biz', p.noCall ? first + ' asked not to be called, and we have no email for them.' : 'We have no phone number or email for ' + first + ' yet.'));
       return w;
     }
     var lastIn = (th.msgs || []).filter(function (m) { return m.dir === 'in'; }).pop();
@@ -584,7 +598,7 @@ body.typing .nav{display:none}
         (th.msgs = th.msgs || []).push({ dir: 'out', ch: ch, at: now, text: x.j.sent_text || msg });
         D.calls = (D.calls || []).concat([{ person_key: p.key, name: p.name, outcome: 'note', at: now, note: 'You replied by ' + ch + ': "' + msg + '"', auto_text: 'manual reply' }]);
         draft[p.key] = ''; PAUSED[p.key] = true;
-        sendNote[p.key] = 'Sent. The automatic messages to ' + first + ' have stopped, so it is just you now.';
+        sendNote[p.key] = 'Sent. The automatic messages to ' + first + ' have stopped, so it is just you now.' + (x.j.direct ? ' If ' + first + ' writes back, it comes to the Jennifer Funding mailbox, not to this page.' : '');
         render(); window.scrollTo(0, document.body.scrollHeight);
       }).catch(function (e) {
         note.style.color = 'var(--red)';
@@ -594,7 +608,7 @@ body.typing .nav{display:none}
         send.disabled = false; send.textContent = ch === 'email' ? 'Send email' : 'Send text';
       });
     });
-    add(w, ta, el('div', 'prev', (ch === 'email' ? 'Goes by email from ' + th.sender + '. ' : 'Goes by text from our 917 number. ') + 'We add the ending for you:\n' + ending), send, note);
+    add(w, ta, el('div', 'prev', (ch === 'email' ? 'Goes by email from ' + (th.direct ? 'Jennifer Funding' : th.sender) + '. ' : 'Goes by text from our 917 number. ') + 'We add the ending for you:\n' + ending), send, note);
     return w;
   }
   function resume(p) {
