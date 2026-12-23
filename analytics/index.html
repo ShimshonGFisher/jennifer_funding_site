@@ -20,17 +20,22 @@
 <style>
 :root{--navy:#172E48;--teal:#176963;--cream:#FBF8F3;--sand:#F7EBDD;--peach:#F3C9A1;--line:#E8DFD3;--muted:#6a7684;--red:#b3412e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,[role=button]{touch-action:manipulation}
+button,textarea,input:not([type=checkbox]){-webkit-appearance:none;appearance:none;color:inherit;border-radius:0}
 html,body{margin:0;background:var(--cream);color:var(--navy);font:17px/1.45 "Plus Jakarta Sans",system-ui,sans-serif}
 button{font:inherit;cursor:pointer}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:none}
 .app{max-width:520px;margin:0 auto;padding:18px 16px calc(96px + env(safe-area-inset-bottom))}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .sig{font-family:"Homemade Apple",cursive;color:var(--teal);font-size:20px}
 .lock{background:none;border:0;color:var(--muted);font-size:14px;padding:8px}
+.back{font-size:18px;min-height:44px}
 h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
 .lede{color:var(--muted);margin:0 0 18px}
 .big{font-size:64px;font-weight:800;line-height:1;margin:8px 0 2px;letter-spacing:-.03em}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
-.xout{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--red);font-size:18px;cursor:pointer}
+.xout{position:absolute;top:8px;right:8px;width:46px;height:46px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--red);font-size:18px;cursor:pointer}
 .card.gone{opacity:.7}
 .card.gone .name{text-decoration:line-through}
 .name{font-weight:800;font-size:19px}
@@ -38,9 +43,10 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
 .tag{display:inline-block;background:var(--sand);border-radius:999px;padding:2px 10px;font-size:13px;margin-top:6px}
 .tag.hot{background:var(--peach)}
 .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.btn{flex:1;min-height:48px;border-radius:14px;border:0;background:var(--navy);color:#fff;font-weight:700;padding:10px 12px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.btn{flex:1;min-height:48px;border-radius:14px;border:0;background:var(--navy);color:#fff;font-size:17px;font-weight:700;padding:10px 12px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
 .btn.teal{background:var(--teal)}
 .btn.light{background:var(--sand);color:var(--navy)}
+.btn:disabled{opacity:.6}
 .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
 .ask{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .ask p{margin:0 0 8px;font-weight:700}
@@ -63,11 +69,11 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
 .msg.them{background:var(--sand)}
 .msg.us{background:#e5efec;margin-left:auto}
 .when{font-size:12px;color:var(--muted)}
-.reply textarea{width:100%;min-height:96px;padding:12px;border:1px solid var(--line);border-radius:14px;font:inherit;font-size:16px;background:#fff;margin-top:12px}
+.reply textarea{display:block;width:100%;min-height:96px;padding:12px;border:1px solid var(--line);border-radius:14px;font:inherit;font-size:17px;background:#fff;margin-top:8px;color:var(--navy)}
 .reply .note{margin-top:8px;font-weight:700}
 .nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 .nav div{display:flex;width:100%;max-width:520px}
-.nav button{flex:1;background:none;border:0;padding:10px 4px 12px;color:var(--muted);font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav button{flex:1;background:none;border:0;padding:10px 2px 12px;color:var(--muted);font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
 .nav button i{font-style:normal;font-size:22px}
 .nav button.on{color:var(--navy)}
 .badge{background:var(--red);color:#fff;border-radius:999px;font-size:11px;padding:0 6px;margin-left:2px}
@@ -82,6 +88,29 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
 .linkbtn{border:0;background:none;color:var(--navy);text-decoration:underline;font:inherit;font-size:15px;margin-top:14px;cursor:pointer}
 #gate p.note{color:var(--muted);font-size:15px}
 #err{color:var(--red);min-height:1.4em;font-size:15px;margin-top:8px}
+.rowc{position:relative;padding-right:44px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.rowc:active{background:var(--sand)}
+.rowc.hasx{padding-right:16px;padding-left:16px}
+.rowc.hasx .name,.rowc.hasx .biz{padding-right:52px}
+.chev{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--muted);line-height:1}
+.rowc.hasx .chev{top:auto;bottom:12px;transform:none}
+.said{font-size:16px;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wide{display:flex;width:100%;flex:none;margin-top:8px;min-height:52px}
+.bigbtn{min-height:58px;font-size:19px}
+.hint{font-weight:700;margin:10px 0 0}
+.ask:first-child{margin-top:0;padding-top:0;border-top:0}
+.doc{display:block;padding:14px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;color:var(--teal);font-weight:700;text-decoration:none;font-size:16px;word-break:break-word}
+.asktitle{font-weight:800;margin:0 0 4px}
+.seg{display:flex;gap:8px;margin-top:8px}
+.seg button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:700;color:var(--navy)}
+.seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.prev{background:var(--sand);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:15px;white-space:pre-wrap}
+.chat{margin:10px 0 12px}
+.msg{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.when.right{text-align:right}
+.chat .when{margin:0 4px 10px}
+.nav button span{white-space:nowrap}
+body.typing .nav{display:none}
 .hidden{display:none!important}
 .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:20px}
 </style>
@@ -115,29 +144,55 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
 </div>
 
 <nav class="nav hidden" id="nav"><div>
-  <button data-tab="calls" class="on"><i>📞</i>Calls<span id="nb"></span></button>
-  <button data-tab="interested"><i>⭐</i>Interested</button>
-  <button data-tab="channels"><i>📊</i>Channels</button>
+  <button data-tab="calls" class="on"><i>📞</i><span>Calls<span id="nb"></span></span></button>
+  <button data-tab="interested"><i>💬</i><span>Interested<span id="nbi"></span></span></button>
+  <button data-tab="past"><i>📋</i><span>Past clients</span></button>
+  <button data-tab="channels"><i>📊</i><span>Channels</span></button>
 </div></nav>
 
 <script>
 (function () {
   var API = 'https://goose-fund-flow.base44.app/functions/jenniferDashboard';
-  var D = null, tab = 'calls', sub = null, openAsk = {};
+  var PAUSE = 'Jonathan replied from the team page';
+  var TEST = /[#&?]test\b/.test(location.hash + location.search); // our own test rows only show with #test
+  var D = null, tab = 'calls', stack = [], skipPop = 0, openAsk = {}, ALL = [], LIST = [];
+  var TH = {}, PAUSED = {}, chan = {}, draft = {}, sendNote = {}, more = {}, showOut = false, pastShown = 30;
   var $ = function (id) { return document.getElementById(id); };
   var digits = function (p) { var d = String(p || '').replace(/\D/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1); return d; };
   var isUS = function (p) { return digits(p).length === 10 && !/^\+(?!1)/.test(String(p || '').trim()); };
   var num = function (v) { return +String(v == null ? '' : v).replace(/[$,]/g, '') || 0; };
   var money = function (v) { return '$' + Math.round(v).toLocaleString('en-US'); };
-  var ago = function (s) {
-    if (!s) return ''; var d = new Date(/Z|[+-]\d\d:?\d\d$/.test(s) ? s : String(s).replace(' ', 'T') + 'Z'); if (isNaN(d)) return '';
-    var h = (Date.now() - d) / 36e5; if (h < 1) return 'just now'; if (h < 24) return Math.round(h) + ' hours ago'; var days = Math.round(h / 24); return days === 1 ? 'yesterday' : days + ' days ago';
-  };
-  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var pretty = function (d) { return String(d).replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3'); };
+  // Dates come in a few shapes. Safari is strict, so tidy them first. No zone means UTC.
+  function toDate(s) {
+    if (!s) return null; s = String(s).trim().replace(' ', 'T').replace(/(\.\d{3})\d+/, '$1');
+    if (/^\d{4}-\d\d-\d\d$/.test(s)) s += 'T12:00:00';
+    if (!/Z|[+-]\d\d:?\d\d$/.test(s)) s += 'Z';
+    var d = new Date(s); return isNaN(d) ? null : d;
+  }
+  var iso = function (s) { var d = toDate(s); return d ? d.toISOString() : ''; };
+  // Text times are New York clock time with no zone.
+  function nyIso(s) {
+    var d = toDate(s); if (!d || /Z|[+-]\d\d:?\d\d$/.test(String(s).trim())) return d ? d.toISOString() : '';
+    try {
+      var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(d).forEach(function (x) { p[x.type] = +x.value; });
+      var asNy = Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second);
+      return new Date(d.getTime() + (d.getTime() - asNy)).toISOString();
+    } catch (e) { return d.toISOString(); }
+  }
+  function ago(s) {
+    var d = toDate(s); if (!d) return '';
+    var h = (Date.now() - d) / 36e5; if (h < 1) return 'just now'; if (h < 24) return Math.round(h) === 1 ? '1 hour ago' : Math.round(h) + ' hours ago';
+    var days = Math.round(h / 24); return days === 1 ? 'yesterday' : days + ' days ago';
+  }
+  function clock(s) { var d = toDate(s); if (!d) return ''; try { return d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (tag === 'button') e.type = 'button'; return e; }
   function add(parent) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) parent.appendChild(arguments[i]); return parent; }
+  function btn(cls, text, fn) { var b = el('button', 'btn ' + cls, text); b.onclick = fn; return b; }
+  function link(cls, text, href, blank) { var a = el('a', cls, text); a.href = href; if (blank) { a.target = '_blank'; a.rel = 'noopener'; } return a; }
+  function firstOf(n) { var f = String(n || '').trim().split(/\s+/)[0] || ''; return /^[A-Za-z'-]{2,}$/.test(f) ? f : ''; }
 
-  // ---------- people: everyone who showed interest, one card each ----------
-  // Latest status per person. Notes do not change the status, they just pile up on the card.
+  // ---------- people: everyone who wrote to us or asked us, one entry each ----------
   function lastCalls() {
     var last = {};
     (D.calls || []).forEach(function (c) { if (c.outcome === 'note') return; if (!last[c.person_key] || String(c.at) > String(last[c.person_key].at)) last[c.person_key] = c; });
@@ -148,72 +203,113 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
   }
   function sourceOf(l) {
     if (l.channel === 'whatsapp') return 'WhatsApp';
-    if (/ad: fb/.test(l.source_page || '')) return 'Facebook ad';
+    if (l.channel === 'sms_reply') return 'Texted back';
+    if (l.channel === 'email_reply') return 'Cold email';
+    if (l.channel === 'meta_form' || /ad: fb/.test(l.source_page || '')) return 'Facebook ad';
     return 'Website form';
   }
+  function emailOf(x) { var e = String((x && (x.email || x.from_email || x.email_address)) || '').trim(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : ''; }
+  var AMT = /\$\s?\d[\d,.]*\s?(k|m|mil|million|thousand|grand)?\b|\b\d+(\.\d+)?\s?(k|mil|million|thousand|grand)\b/i;
+  function leadPerson(l) {
+    var bits = [];
+    if (l.amount_range) bits.push(/^Asked for/.test(l.amount_range) ? l.amount_range : 'Wants ' + l.amount_range);
+    if (l.monthly_sales) bits.push('sales ' + l.monthly_sales + ' a month');
+    return { name: l.full_name || 'No name', business: l.business_name || l.industry || '', realBiz: !!l.business_name, phone: isUS(l.phone) ? digits(l.phone) : '', email: emailOf(l),
+      from: sourceOf(l), when: iso(l.created_date), notes: bits.length ? [bits.join(', ')] : [], docs: l.docs || [], paused: l.stop_reason === PAUSE, amount: l.amount_text || l.amount_range || '', lstatus: l.status || '' };
+  }
   function people() {
-    var map = {}, list = [];
-    function put(key, p) { if (map[key]) { var o = map[key]; o.notes = o.notes.concat(p.notes || []); if (String(p.name).length > String(o.name).length) o.name = p.name; if (p.email && !o.email) o.email = p.email; if (p.realBiz && !o.realBiz) { o.business = p.business; o.realBiz = true; } else if (!o.business && p.business) o.business = p.business; return; } p.key = key; p.notes = p.notes || []; map[key] = p; list.push(p); }
+    var map = {}, list = [], byEmail = {};
+    function put(key, p) {
+      var em = String(p.email || '').toLowerCase();
+      if (!map[key] && em && byEmail[em]) key = byEmail[em];
+      var o = map[key];
+      if (o) {
+        o.notes = o.notes.concat(p.notes || []);
+        if (String(p.name).length > String(o.name).length) o.name = p.name;
+        if (p.email && !o.email) o.email = p.email;
+        if (p.phone && !o.phone) o.phone = p.phone;
+        if (p.realBiz && !o.realBiz) { o.business = p.business; o.realBiz = true; } else if (!o.business && p.business) o.business = p.business;
+        o.docs = o.docs.concat(p.docs || []);
+        if (p.paused) o.paused = true;
+        if (p.amount && !o.amount) o.amount = p.amount;
+        if (p.lstatus && p.lstatus !== 'new' && p.lstatus !== 'contacted') o.lstatus = p.lstatus;
+        if (p.said && (!o.said || String(p.saidAt) > String(o.saidAt))) { o.said = p.said; o.saidAt = p.saidAt; }
+        if (String(p.when) > String(o.when)) o.when = p.when;
+        if (p.noCall) o.noCall = true;
+        if (em && !byEmail[em]) byEmail[em] = key;
+        return;
+      }
+      p.key = key; p.notes = p.notes || []; p.docs = p.docs || []; map[key] = p; list.push(p); if (em) byEmail[em] = key;
+    }
+    var emailOnly = [];
     (D.leads || []).forEach(function (l) {
-      if (!isUS(l.phone)) return; // overseas numbers on a US form are almost always junk
-      var bits = []; if (l.amount_range) bits.push('wants ' + l.amount_range); if (l.monthly_sales) bits.push('sales ' + l.monthly_sales + ' a month');
-      put(digits(l.phone), { name: l.full_name || 'No name', business: l.business_name || l.industry || '', realBiz: !!l.business_name, phone: digits(l.phone), email: emailOf(l), from: sourceOf(l), when: l.created_date, notes: bits.length ? [bits.join(', ')] : [] });
+      if (l.test && !TEST) return;
+      if (isUS(l.phone)) put(digits(l.phone), leadPerson(l)); // overseas numbers on a US form are almost always junk
+      else if (!String(l.phone || '').trim() && emailOf(l)) emailOnly.push(leadPerson(l));
     });
     (D.replies || []).forEach(function (r) {
+      if (r.test && !TEST) return;
       if (/not removed|stop|unsubscribe/i.test((r.status || '') + ' ' + (r.what_they_said || '')) && !/interested/i.test(r.what_they_said || '')) return;
       if (/Opt-out|Auto reply/i.test(r.status || '')) return;
-      var rp = digits(r.phone), usPhone = isUS(r.phone) && /^\d{10}$/.test(rp);
-      put(usPhone ? rp : 'n:' + (r.name || '').toLowerCase(), { name: r.name, business: r.business || '', realBiz: !!r.business, phone: usPhone ? rp : '', email: emailOf(r), from: r.channel === 'Cold email' ? 'Cold email' : 'Facebook Messenger', when: r.date, notes: [r.what_they_said, r.extra].filter(Boolean), noCall: /no unsolicited calls/i.test(r.what_they_said || '') });
+      var rp = digits(r.phone), usPhone = isUS(r.phone) && /^\d{10}$/.test(rp), at = iso(r.at || r.date);
+      put(usPhone ? rp : 'n:' + (r.name || '').toLowerCase(), { name: r.name, business: r.business || '', realBiz: !!r.business, phone: usPhone ? rp : '', email: emailOf(r),
+        from: r.channel === 'Cold email' ? 'Cold email' : 'Facebook Messenger', when: at, said: r.what_they_said || '', saidAt: at, notes: [r.extra].filter(Boolean),
+        amount: AMT.test(r.what_they_said || '') ? 'yes' : '', noCall: /no unsolicited calls/i.test(r.what_they_said || '') });
     });
     var waByChat = {};
-    (D.wa || []).forEach(function (m) { if (m.role === 'them') { var k = digits(m.phone) || m.chat_id; if (!waByChat[k]) waByChat[k] = m; } });
-    Object.keys(waByChat).forEach(function (k) { var m = waByChat[k]; put(digits(m.phone) || ('wa:' + k), { name: m.name || 'WhatsApp chat', business: '', phone: digits(m.phone), from: 'WhatsApp', when: m.at, notes: [] }); });
+    (D.wa || []).forEach(function (m) { if (m.role === 'them') { var k = digits(m.phone) || m.chat_id; if (!waByChat[k] || String(m.at) > String(waByChat[k].at)) waByChat[k] = m; } });
+    Object.keys(waByChat).forEach(function (k) { var m = waByChat[k]; put(digits(m.phone) || ('wa:' + k), { name: m.name || 'WhatsApp chat', business: '', phone: digits(m.phone), from: 'WhatsApp', when: iso(m.at), said: m.text || '', saidAt: iso(m.at), notes: [] }); });
     // Everyone who texted back, unless they asked us to stop.
     smsThreads().forEach(function (t) {
       if (!isUS(t.raw) || !/^\d{10}$/.test(t.phone) || t.msgs.some(function (m) { return /\b(stop|unsubscribe|remove me|wrong number|not interested)\b|^\s*no\.?\s*$/i.test(m.message || ''); })) return;
-      var c = (D.text_people || {})[t.phone] || {}, m = t.msgs[t.msgs.length - 1];
-      put(t.phone, { name: c.name || c.business || t.name, business: c.name ? c.business || '' : '', realBiz: !!c.business, phone: t.phone, from: 'Texted back', when: m.received_at, notes: ['Texted: "' + m.message + '"', c.extra].filter(Boolean) });
+      var c = (D.text_people || {})[t.phone] || {}, m = t.msgs[t.msgs.length - 1], at = nyIso(m.received_at);
+      put(t.phone, { name: c.name || c.business || t.name, business: c.name ? c.business || '' : '', realBiz: !!c.business, phone: t.phone, from: 'Texted back', when: at, said: m.message || '', saidAt: at,
+        notes: [c.extra].filter(Boolean), amount: t.msgs.some(function (x) { return AMT.test(x.message || ''); }) ? 'yes' : '' });
     });
+    emailOnly.forEach(function (p) { put('e:' + p.email.toLowerCase(), p); });
     // Calls Yonatan added himself (someone who was not on any list).
-    (D.calls || []).forEach(function (c) { if (/^m:\d{10}$/.test(c.person_key)) put(c.person_key, { name: c.name, business: '', phone: c.person_key.slice(2), from: 'You added', when: c.at, notes: [] }); });
-    // latest call result per person
+    (D.calls || []).forEach(function (c) { if (/^m:\d{10}$/.test(c.person_key)) put(c.person_key, { name: c.name, business: '', phone: c.person_key.slice(2), from: 'You added', when: iso(c.at), notes: [] }); });
     var last = lastCalls();
-    list.forEach(function (p) { p.call = last[p.key] || null; p.texted = (D.texts || []).some(function (t) { return digits(t.from_number) === p.phone && p.phone; }); });
-    list.sort(function (a, b) { return String(b.when).localeCompare(String(a.when)); });
+    list.forEach(function (p) { p.call = last[p.key] || null; if (PAUSED[p.key] != null) p.paused = PAUSED[p.key]; });
     return list;
   }
-  function stateOf(p) {
-    var o = p.call && p.call.outcome;
-    if (o === 'not_real' || o === 'talked_not_interested' || o === 'archived') return 'out';
-    if (o === 'talked_interested' || o === 'called_back') return 'talking';
-    if (o === 'left_message' || o === 'no_answer') return (D.calls || []).some(function (c) { return c.person_key === p.key && (c.outcome === 'talked_interested' || c.outcome === 'called_back'); }) ? 'talking' : 'waiting';
-    return 'new';
-  }
-
-  // ---------- daily call list: past cash advance takers, picked for Yonatan each day ----------
-  function listPeople() {
-    var last = lastCalls();
-    var seen = {}; people().forEach(function (p) { if (p.phone) seen[p.phone] = 1; }); // already shown as someone who asked us
+  // Past clients: the call list picked for Yonatan (people who took an advance before).
+  function listPeople(ps) {
+    var last = lastCalls(), seen = {};
+    ps.forEach(function (p) { if (p.phone) seen[p.phone] = 1; }); // already shown as someone who wrote to us
     return (D.call_list || []).filter(function (c) { var d = digits(c.phone); if (!/^\d{10}$/.test(d) || seen[d]) return false; seen[d] = 1; return true; }).map(function (c) {
       var d = digits(c.phone), notes = [];
       if (c.last_advance) notes.push('Took a ' + c.last_advance + ' advance' + (c.advance_date ? ' in ' + c.advance_date : ''));
       if (c.state) notes.push(c.state + (c.time_zone ? ' (' + c.time_zone.replace(/^.*\//, '').replace('_', ' ') + ' time)' : ''));
       if (c.other_phones) notes.push('Other numbers: ' + c.other_phones);
-      return { key: d, name: c.owner || c.business, business: c.owner ? c.business : '', phone: d, from: 'Call list', when: '', day: c.day, n: c.n, notes: notes, call: last[d] || null, isList: true, tz: c.time_zone || '' };
+      return { key: d, name: c.owner || c.business, business: c.owner ? c.business : '', phone: d, from: 'Past client', when: '', day: c.day, n: c.n, notes: notes, docs: [], call: last[d] || null, isList: true, tz: c.time_zone || '', paused: PAUSED[d] || false };
     }).sort(function (a, b) { return String(a.day).localeCompare(String(b.day)) || (a.n - b.n); });
   }
-
-  // ---------- follow-ups: interested owners get 7 touches over 3 weeks (day 0, 2, 4, 7, 10, 14, 21) ----------
-  var CADENCE = [2, 4, 7, 10, 14, 21];
-  function followDue(p) {
-    if (stateOf(p) !== 'talking') return null;
-    var logs = (D.calls || []).filter(function (c) { return c.person_key === p.key && c.outcome !== 'note'; }).sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); });
-    var first = logs.filter(function (c) { return c.outcome === 'talked_interested' || c.outcome === 'called_back'; })[0];
-    if (!first) return null;
-    var touches = logs.filter(function (c) { return String(c.at) > String(first.at); }).length;
-    if (touches >= CADENCE.length) return null;
-    var due = new Date(new Date(first.at).getTime() + CADENCE[touches] * 864e5).toISOString().slice(0, 10);
-    return { due: due, n: touches + 2 };
+  // Where a past client stands in the calling: new, waiting (tried, no answer), talking, out.
+  function stateOf(p) {
+    var o = p.call && p.call.outcome;
+    if (o === 'not_real' || o === 'talked_not_interested' || o === 'archived') return 'out';
+    if (o === 'talked_interested' || o === 'called_back' || o === 'under_review' || o === 'signed') return 'talking';
+    if (o === 'left_message' || o === 'no_answer') return (D.calls || []).some(function (c) { return c.person_key === p.key && /^(talked_interested|called_back|under_review|signed)$/.test(c.outcome); }) ? 'talking' : 'waiting';
+    return 'new';
+  }
+  // Where a lead stands: replied, amount, docs, review, signed, out.
+  function stage(p) {
+    var o = p.call && p.call.outcome;
+    if (o === 'not_real' || o === 'talked_not_interested' || o === 'archived' || (p.lstatus === 'declined' && o !== 'talked_interested')) return 'out';
+    if (o === 'signed' || (p.lstatus === 'funded' && o !== 'under_review')) return 'signed';
+    if (o === 'under_review' || p.lstatus === 'in_underwriting') return 'review';
+    if (p.docs.length) return 'docs';
+    if (p.amount) return 'amount';
+    return 'replied';
+  }
+  var LABEL = { replied: 'Replied', amount: 'Asked for an amount', docs: 'Documents in', review: 'Under review', signed: 'Signed', out: 'Not going ahead' };
+  function tried(p) { var o = p.call && p.call.outcome; return o === 'no_answer' || o === 'left_message'; }
+  function lastReply(p) { var t = ''; (D.calls || []).forEach(function (c) { if (c.person_key === p.key && c.auto_text === 'manual reply' && String(c.at) > t) t = String(c.at); }); return t; }
+  function needsAnswer(p) { return !!p.said && String(p.saidAt) > lastReply(p); }
+  function find(key) { return ALL.concat(LIST).filter(function (p) { return p.key === key; })[0]; }
+  function interested() {
+    return ALL.concat(LIST.filter(function (p) { return stateOf(p) === 'talking' || (p.call && p.call.outcome === 'archived'); }));
   }
 
   // Sign-in is a token from the server, never the password: kept on the phone (Remember me) or only until the tab closes.
@@ -221,78 +317,41 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
   function setTok(t, keep) { forget(); (keep ? localStorage : sessionStorage).setItem('jfdash_t', t); }
   function forget() { localStorage.removeItem('jfdash_t'); sessionStorage.removeItem('jfdash_t'); sessionStorage.removeItem('jfdash'); }
   function post(b) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j }; }); }); }
+  function alertBar(t, good) { var f = $('foot'); f.textContent = t; f.style.color = good ? 'var(--teal)' : 'var(--red)'; }
+
+  // ---------- moving between pages (the iPhone back swipe works too) ----------
+  function go(v) { stack.push(v); try { history.pushState({ n: stack.length }, ''); } catch (e) {} openAsk = {}; render(); window.scrollTo(0, v.view === 'chat' ? document.body.scrollHeight : 0); }
+  function back() { if (!stack.length) return; stack.pop(); openAsk = {}; skipPop++; try { history.back(); } catch (e) { skipPop--; } render(); window.scrollTo(0, 0); }
+  window.addEventListener('popstate', function () { if (skipPop) { skipPop--; return; } if (stack.length) { stack.pop(); openAsk = {}; render(); window.scrollTo(0, 0); } });
+  function backBtn() { var b = el('button', 'back', '‹ Back'); b.onclick = back; return b; }
 
   function save(p, outcome, note) {
     D.calls = (D.calls || []).concat([{ person_key: p.key, name: p.name, outcome: outcome, at: new Date().toISOString(), note: note || '' }]);
-    if (outcome !== 'note') openAsk = {};
-    render();
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: getTok(), action: 'log_call', person_key: p.key, name: p.name, outcome: outcome, note: note || '' }) })
-      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .then(function (j) {
-        var t = j && j.saved && j.saved.auto_text;
-        if (t) { D.calls[D.calls.length - 1].auto_text = t; var f = $('foot'); f.style.color = ''; f.textContent = t === 'sent' ? 'We texted ' + p.name + ': "I tried reaching you. Happy holidays."' : ''; render(); }
+    var st = { under_review: 'in_underwriting', signed: 'funded', talked_interested: 'contacted' }[outcome];
+    if (st) (D.leads || []).forEach(function (l) { if ((p.phone && digits(l.phone) === p.phone) || (p.email && emailOf(l).toLowerCase() === p.email.toLowerCase())) { if (st !== 'contacted' || /funded|in_underwriting|declined/.test(l.status || '')) l.status = st; } });
+    var said = { no_answer: 'Saved: no answer.', left_message: 'Saved: you left a message.', under_review: p.name + ' is now under review.', signed: p.name + ' is signed. Well done!', talked_not_interested: p.name + ' is marked not going ahead.', archived: p.name + ' is off the list.', not_real: p.name + ' is off the list.', talked_interested: p.name + ' is on your Interested page.', note: 'Note saved.' }[outcome] || 'Saved.';
+    if (outcome !== 'note' && stack.length) back(); else render();
+    alertBar(said, true);
+    post({ token: getTok(), action: 'log_call', person_key: p.key, name: p.name, email: p.email || '', outcome: outcome, note: note || '' })
+      .then(function (x) {
+        if (!x.j || !x.j.ok) throw 0;
+        var t = x.j.saved && x.j.saved.auto_text;
+        if (t) { D.calls[D.calls.length - 1].auto_text = t; if (t === 'sent') alertBar(said + ' We texted ' + (firstOf(p.name) || 'them') + ' that you tried to call.', true); }
       })
       .catch(function () { alertBar('That did not save. Check your signal and tap again.'); });
   }
-  function alertBar(t) { var f = $('foot'); f.textContent = t; f.style.color = 'var(--red)'; }
 
-  function emailOf(x) { var e = String((x && (x.email || x.from_email || x.email_address)) || '').trim(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : ''; }
-  // WhatsApp + Text buttons for a 10-digit US number (pass the raw number when there is one, so +44 etc. are skipped)
-  function msgRow(phone) {
-    var d = digits(phone); if (!isUS(phone) || !/^\d{10}$/.test(d)) return null;
-    var r = el('div', 'row');
-    var w = el('a', 'btn ghost', 'WhatsApp'); w.href = 'https://wa.me/1' + d; w.target = '_blank'; w.rel = 'noopener';
-    var t = el('a', 'btn ghost', 'Text'); t.href = 'sms:+1' + d;
-    return add(r, w, t);
+  // ---------- small pieces ----------
+  function card(p, tag, hot, line, onTap) {
+    var c = el('div', 'card rowc'); c.setAttribute('role', 'button'); c.tabIndex = 0;
+    add(c, el('div', 'name', p.name), p.business ? el('div', 'biz', p.business) : null, line ? el('div', 'said', line) : null);
+    var t = el('div'); add(t, el('span', 'tag' + (hot ? ' hot' : ''), tag)); add(c, t, el('span', 'chev', '›'));
+    c.onclick = onTap; c.onkeydown = function (e) { if (e.key === 'Enter') onTap(); };
+    return c;
   }
   function callRow(phone) {
     var d = digits(phone); if (!isUS(phone) || !/^\d{10}$/.test(d)) return null;
-    var a = el('a', 'btn teal', 'Call ' + d.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3')); a.href = 'tel:+1' + d;
-    return add(el('div', 'row'), a);
-  }
-  var replyOpen = {}, replyDraft = {};
-  function emailReply(email, name) {
-    var box = el('div', 'reply');
-    if (!email) return null;
-    var open = el('button', 'btn ghost', 'Reply by email');
-    var form = el('div'); form.style.display = replyOpen[email] ? '' : 'none';
-    open.onclick = function () { replyOpen[email] = !replyOpen[email]; form.style.display = replyOpen[email] ? '' : 'none'; if (replyOpen[email]) ta.focus(); };
-    var ta = el('textarea'); ta.placeholder = 'Write your reply to ' + (name || email); ta.value = replyDraft[email] || '';
-    ta.oninput = function () { replyDraft[email] = ta.value; };
-    var send = el('button', 'btn teal', 'Send'), note = el('div', 'note');
-    send.onclick = function () {
-      var msg = ta.value.trim();
-      if (!msg) { note.textContent = 'Type a message first.'; note.style.color = 'var(--red)'; return; }
-      send.disabled = true; send.textContent = 'Sending…'; note.textContent = '';
-      post({ token: getTok(), action: 'email_reply', to_email: email, name: name || '', message: msg }).then(function (x) {
-        if (x.j && x.j.ok) { note.textContent = 'Sent from the Jennifer inbox.'; note.style.color = 'var(--teal)'; ta.value = ''; replyDraft[email] = ''; }
-        else throw 0;
-      }).catch(function () { note.textContent = 'Could not send. Try again or call them.'; note.style.color = 'var(--red)'; })
-        .then(function () { send.disabled = false; send.textContent = 'Send'; });
-    };
-    add(form, ta, add(el('div', 'row'), send), note);
-    add(box, add(el('div', 'row'), open), form);
-    return box;
-  }
-  var noteDraft = {};
-  function extras(c, p) {
-    var ns = notesOf(p.key);
-    if (ns.length) {
-      var box = el('div', 'ask'); add(box, el('p', null, 'Notes'));
-      ns.forEach(function (n) { add(box, el('div', 'biz', String(n.at).slice(5, 10).replace('-', '/') + ': ' + n.note)); });
-      add(c, box);
-    }
-    var texted = (D.calls || []).some(function (x) { return x.person_key === p.key && x.auto_text === 'sent'; });
-    if (texted) add(c, el('div', 'done', 'We texted them: "I tried reaching you."'));
-    var w = el('div', 'reply');
-    var ta = el('textarea'); ta.placeholder = 'Add a note (for example: called 3 times, try after 4)'; ta.value = noteDraft[p.key] || ''; ta.rows = 2;
-    ta.oninput = function () { noteDraft[p.key] = ta.value; };
-    var sv = el('button', 'btn light', 'Save note');
-    sv.onclick = function () { var t = ta.value.trim(); if (!t) { ta.focus(); return; } noteDraft[p.key] = ''; save(p, 'note', t); };
-    var ar = el('button', 'btn ghost', 'Take off the list');
-    ar.onclick = function () { var t = (noteDraft[p.key] || '').trim(); noteDraft[p.key] = ''; save(p, 'archived', t); };
-    add(w, ta, add(el('div', 'row'), sv, ar));
-    add(c, w);
+    return add(el('div', 'row'), link('btn teal bigbtn', '📞 Call ' + pretty(d), 'tel:+1' + d));
   }
   // Is it a fair hour to phone this person? 9 AM to 8 PM where they are. No zone known: New York time.
   function callWindow(tz) {
@@ -308,148 +367,233 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
       return { ok: false, text: (h < 9 ? 'Too early there' : 'Too late there') + ' (' + there + '). Call after ' + open + ' your time.' };
     } catch (e) { return null; }
   }
-  function personCard(p, mode) {
+  function ask(title, options) {
+    var q = el('div', 'ask'); add(q, el('p', null, title));
+    options.forEach(function (x) { q.appendChild(btn('light wide', x[0], x[1])); });
+    return q;
+  }
+  var noteDraft = {};
+  function notesBox(c, p, offList) {
+    var ns = notesOf(p.key), box = el('div', 'ask'); add(box, el('p', null, 'Notes'));
+    ns.forEach(function (n) { add(box, el('div', 'biz', String(n.at).slice(5, 10).replace('-', '/') + ': ' + n.note)); });
+    var ta = el('textarea'); ta.placeholder = 'Add a note (for example: call after 4)'; ta.value = noteDraft[p.key] || ''; ta.rows = 2;
+    ta.oninput = function () { noteDraft[p.key] = ta.value; };
+    var w = el('div', 'reply'); add(w, ta, btn('light wide', 'Save note', function () { var t = ta.value.trim(); if (!t) { ta.focus(); return; } noteDraft[p.key] = ''; save(p, 'note', t); }));
+    if (offList) w.appendChild(btn('ghost wide', 'Take off the list', function () { var t = (noteDraft[p.key] || '').trim(); noteDraft[p.key] = ''; save(p, 'archived', t); }));
+    add(box, w); add(c, box);
+  }
+
+  // ---------- one person: call them and say what happened ----------
+  function pageCard(v, p) {
+    var st = stage(p), past = !!p.isList && stateOf(p) !== 'talking';
+    add(v, backBtn(), el('h1', null, p.name), p.business ? el('p', 'lede', p.business) : null);
     var c = el('div', 'card');
-    add(c, el('div', 'name', p.name), p.business ? el('div', 'biz', p.business) : null);
-    var t = el('div'); add(t, el('span', 'tag' + (stateOf(p) === 'new' ? ' hot' : ''), p.from + (p.when ? ' · ' + ago(p.when) : '')));
-    add(c, t);
+    add(c, el('span', 'tag hot', past ? 'Past client' : LABEL[st]));
     p.notes.forEach(function (n) { add(c, el('div', 'biz', n)); });
-    if (p.phone && !p.noCall && /^\d{10}$/.test(digits(p.phone)) && (mode === 'call' || mode === 'waiting')) {
+    if (p.phone && !p.noCall) {
       var cw = callWindow(p.tz);
-      if (cw) { var cwEl = el('div', 'biz', cw.text); cwEl.style.fontWeight = '700'; cwEl.style.color = cw.ok ? '#0a7d5a' : '#b3261e'; add(c, cwEl); }
+      if (cw) { var cwEl = el('p', 'hint', cw.text); cwEl.style.color = cw.ok ? '#0a7d5a' : '#b3261e'; add(c, cwEl); }
+      add(c, callRow(p.phone));
     }
-    if (mode === 'call') {
-      var r = el('div', 'row');
-      var a = el('a', 'btn teal', 'Call ' + p.phone.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3')); a.href = 'tel:+1' + p.phone;
-      var b = el('button', 'btn ghost', 'I called them'); b.onclick = function () { openAsk = {}; openAsk[p.key] = 'step1'; render(); };
-      add(r, a, b); add(c, r, p.noCall ? null : msgRow(p.phone));
-      if (openAsk[p.key] === 'step1') {
-        var q = el('div', 'ask'); add(q, el('p', null, 'What happened?'));
-        var r1 = el('div', 'row');
-        [['We spoke', function () { openAsk[p.key] = 'step2'; render(); }], ['Left a message', function () { save(p, 'left_message'); }], ['No answer', function () { save(p, 'no_answer'); }]].forEach(function (x) { var bb = el('button', 'btn light', x[0]); bb.onclick = x[1]; r1.appendChild(bb); });
-        add(q, r1); add(c, q);
-      }
-      if (openAsk[p.key] === 'step2') {
-        var q2 = el('div', 'ask'); add(q2, el('p', null, 'Are they interested?'));
-        var r2 = el('div', 'row');
-        [['Yes', 'talked_interested'], ['No', 'talked_not_interested'], ['Not a real lead', 'not_real']].forEach(function (x) { var bb = el('button', 'btn light', x[0]); bb.onclick = function () { save(p, x[1]); }; r2.appendChild(bb); });
-        add(q2, r2); add(c, q2);
-      }
-      extras(c, p);
+    add(v, c);
+    if (p.docs.length) {
+      var db = el('div', 'card'); add(db, el('p', 'asktitle', 'Their documents (tap to open)'));
+      p.docs.forEach(function (d) { db.appendChild(link('doc', '📄 ' + (d.name || 'Document'), d.url, true)); });
+      add(v, db);
     }
-    if (mode === 'waiting') {
-      add(c, el('div', 'biz', (p.call.outcome === 'left_message' ? 'You left a message ' : 'No answer ') + ago(p.call.at) + '.'));
-      var r3 = el('div', 'row');
-      var b1 = el('button', 'btn teal', 'They got back to me'); b1.onclick = function () { openAsk = {}; openAsk[p.key] = 'step2'; render(); };
-      var a2 = el('a', 'btn ghost', 'Call again'); a2.href = 'tel:+1' + p.phone;
-      add(r3, b1, a2); add(c, r3, p.noCall ? null : msgRow(p.phone));
-      if (openAsk[p.key] === 'step2') {
-        var q3 = el('div', 'ask'); add(q3, el('p', null, 'Are they interested?'));
-        var r4 = el('div', 'row');
-        [['Yes', 'talked_interested'], ['No', 'talked_not_interested']].forEach(function (x) { var bb = el('button', 'btn light', x[0]); bb.onclick = function () { save(p, x[1]); }; r4.appendChild(bb); });
-        add(q3, r4); add(c, q3);
-      }
-      extras(c, p);
+    if (past) {
+      var tip = el('div', 'card');
+      add(tip, el('p', 'asktitle', 'What to say'), el('div', 'biz', '"Hi, this is Jonathan from Jennifer Funding in Brooklyn, a family business. Could your business use more working capital? We charge $0 broker, origination and underwriting fees."'), el('div', 'biz', 'Never promise approval or a rate.'));
+      add(v, tip);
     }
-    if (mode === 'list') {
-      var s = stateOf(p), words = { 'new': 'Not called yet', waiting: 'Waiting to hear back', talking: 'Interested, keep going', out: (p.call && p.call.outcome === 'archived') ? 'Taken off the list' : 'Did not work out' }[s];
-      if (p.noCall) words = 'Email only, asked not to be called';
-      else if (!p.phone && s === 'new') words = 'No phone number yet';
-      add(c, el('div', 'done', words));
-      notesOf(p.key).forEach(function (n) { add(c, el('div', 'biz', 'Note ' + String(n.at).slice(5, 10).replace('-', '/') + ': ' + n.note)); });
-      if (p.phone && !p.noCall) add(c, callRow(p.phone), msgRow(p.phone));
+    var q = el('div', 'card');
+    if (openAsk[p.key] === 'spoke') {
+      if (past) add(q, ask('Are they interested?', [['Yes', function () { save(p, 'talked_interested'); }], ['No', function () { save(p, 'talked_not_interested'); }], ['Not a real business', function () { save(p, 'not_real'); }]]));
+      else add(q, ask('What now?', [['Under review', function () { save(p, 'under_review'); }], ['Signed', function () { save(p, 'signed'); }], ['Not going ahead', function () { save(p, 'talked_not_interested'); }]]));
+    } else if (st === 'review' && !past) {
+      add(q, ask('This one is under review. What now?', [['Signed', function () { save(p, 'signed'); }], ['Not going ahead', function () { save(p, 'talked_not_interested'); }]]));
+    } else if (st === 'signed' && !past) {
+      add(q, el('div', 'done', 'Signed. Well done!'), ask('Was that a mistake?', [['Back to under review', function () { save(p, 'under_review'); }], ['Not going ahead', function () { save(p, 'talked_not_interested'); }]]));
+    } else {
+      add(q, ask('After the call, tap what happened', [['We spoke', function () { openAsk[p.key] = 'spoke'; render(); }], ['No answer', function () { save(p, 'no_answer'); }], ['Left a message', function () { save(p, 'left_message'); }]]));
     }
-    if (p.email && (!/^\d{10}$/.test(p.phone || '') || p.noCall)) add(c, emailReply(p.email, p.name));
-    return c;
+    add(v, q);
+    var m = el('div', 'card');
+    add(m, btn('ghost wide', '💬 Read their messages', function () { go({ key: p.key, view: 'chat' }); }));
+    notesBox(m, p, past);
+    add(v, m);
+  }
+
+  // ---------- one person: the whole conversation, and a box to answer ----------
+  function loadThread(p) {
+    if (TH[p.key]) return;
+    if (!p.email && !p.phone) { TH[p.key] = { ok: true, msgs: [] }; return; }
+    TH[p.key] = { loading: true };
+    post({ token: getTok(), action: 'thread', email: p.email || '', phone: p.phone || '', name: p.name }).then(function (x) {
+      TH[p.key] = x.j && x.j.ok ? x.j : { failed: true };
+    }).catch(function () { TH[p.key] = { failed: true }; }).then(function () {
+      var top = stack[stack.length - 1];
+      if (top && top.key === p.key && top.view === 'chat') { render(); window.scrollTo(0, document.body.scrollHeight); }
+    });
+  }
+  function pageChat(v, p) {
+    loadThread(p);
+    var th = TH[p.key], first = firstOf(p.name) || 'them';
+    add(v, backBtn(), el('h1', null, p.name), p.business ? el('p', 'lede', p.business) : null);
+    var box = el('div', 'chat');
+    if (th.loading) add(box, el('div', 'empty', 'Getting the messages…'));
+    else if (th.failed) add(box, el('div', 'empty', 'Could not get the messages.'), btn('ghost wide', 'Try again', function () { TH[p.key] = null; render(); }));
+    else {
+      var msgs = (th.msgs || []).slice();
+      if (!msgs.some(function (m) { return m.dir === 'in'; }) && p.said) msgs.push({ dir: 'in', ch: p.from === 'Cold email' ? 'email' : p.from === 'Texted back' ? 'text' : '', at: p.saidAt, text: p.said });
+      msgs.sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); });
+      if (!msgs.length) add(box, el('div', 'empty', 'No messages with ' + first + ' yet.'));
+      msgs.forEach(function (m) {
+        var mine = m.dir !== 'in';
+        add(box, el('div', 'msg ' + (mine ? 'us' : 'them'), m.text),
+          el('div', 'when' + (mine ? ' right' : ''), [mine ? 'We wrote' : first + ' wrote', m.ch === 'email' ? 'by email' : m.ch === 'text' ? 'by text' : '', clock(m.at)].filter(Boolean).join(' · ')));
+      });
+    }
+    add(v, box);
+    if (!th.loading && !th.failed) add(v, replyBox(p, th, first));
+    // everything else stays out of the way
+    var mb = el('div', 'card');
+    if (!more[p.key]) add(mb, btn('ghost wide', 'More', function () { more[p.key] = true; render(); }));
+    else {
+      if (p.phone && !p.noCall) add(mb, callRow(p.phone), add(el('div', 'row'), link('btn ghost', 'WhatsApp', 'https://wa.me/1' + p.phone, true)));
+      if (p.noCall) add(mb, el('div', 'biz', first + ' asked not to be called.'));
+      p.notes.forEach(function (n) { add(mb, el('div', 'biz', n)); });
+      if (p.paused) add(mb, ask('Automatic messages to ' + first + ' are stopped.', [['Turn them back on', function () { resume(p); }]]));
+      var st = stage(p);
+      if (st !== 'out') add(mb, ask('Change where ' + first + ' stands', [['Under review', function () { save(p, 'under_review'); }], ['Signed', function () { save(p, 'signed'); }], ['Not going ahead', function () { save(p, 'talked_not_interested'); }]]));
+      notesBox(mb, p, false);
+    }
+    add(v, mb);
+  }
+  function replyBox(p, th, first) {
+    var w = el('div', 'card reply');
+    var canE = !!(th.can_email && p.email), canT = !!(th.can_text && p.phone);
+    if (th.opted_out) return add(w, el('div', 'biz', first + ' asked us to stop, so there is nothing to send.'));
+    if (!canE && !canT) {
+      var why = p.from === 'Facebook Messenger' ? 'This chat is on Facebook Messenger. You can\'t answer it from here yet.'
+        : p.from === 'WhatsApp' ? 'This chat is on WhatsApp. You can\'t answer it from here yet.'
+        : p.phone && !p.noCall ? 'You can\'t write to ' + first + ' from here yet. Call instead.' : 'You can\'t write to ' + first + ' from here yet.';
+      add(w, el('div', 'biz', why));
+      if (p.phone && !p.noCall) add(w, callRow(p.phone));
+      return w;
+    }
+    var lastIn = (th.msgs || []).filter(function (m) { return m.dir === 'in'; }).pop();
+    var ch = chan[p.key] || (lastIn && lastIn.ch === 'text' && canT ? 'text' : lastIn && lastIn.ch === 'email' && canE ? 'email' : canE ? 'email' : 'text');
+    if (ch === 'email' && !canE) ch = 'text'; if (ch === 'text' && !canT) ch = 'email';
+    add(w, el('p', 'asktitle', 'Answer ' + first));
+    if (canE && canT) {
+      var seg = el('div', 'seg');
+      [['email', 'By email'], ['text', 'By text']].forEach(function (x) { var b = el('button', ch === x[0] ? 'on' : '', x[1]); b.onclick = function () { chan[p.key] = x[0]; render(); }; seg.appendChild(b); });
+      add(w, seg);
+    }
+    var ta = el('textarea'); ta.placeholder = 'Write your answer here'; ta.value = draft[p.key] || ''; ta.setAttribute('aria-label', 'Your answer to ' + p.name);
+    ta.oninput = function () { draft[p.key] = ta.value; };
+    var ending = ch === 'email' ? 'Much blessings,\n' + th.sender : 'Much blessings, Jonathan';
+    var note = el('div', 'note', sendNote[p.key] || ''); if (sendNote[p.key]) note.style.color = 'var(--teal)';
+    var send = btn('teal wide bigbtn', ch === 'email' ? 'Send email' : 'Send text', function () {
+      var msg = ta.value.trim();
+      if (!msg) { note.textContent = 'Write your answer first.'; note.style.color = 'var(--red)'; ta.focus(); return; }
+      send.disabled = true; send.textContent = 'Sending…'; note.textContent = '';
+      post({ token: getTok(), action: 'reply', channel: ch, email: p.email || '', phone: p.phone || '', name: p.name, business: p.business || '', person_key: p.key, message: msg }).then(function (x) {
+        if (!x.j || !x.j.ok) throw (x.j && x.j.error) || 'failed';
+        var now = new Date().toISOString();
+        (th.msgs = th.msgs || []).push({ dir: 'out', ch: ch, at: now, text: x.j.sent_text || msg });
+        D.calls = (D.calls || []).concat([{ person_key: p.key, name: p.name, outcome: 'note', at: now, note: 'You replied by ' + ch + ': "' + msg + '"', auto_text: 'manual reply' }]);
+        draft[p.key] = ''; PAUSED[p.key] = true;
+        sendNote[p.key] = 'Sent. The automatic messages to ' + first + ' have stopped, so it is just you now.';
+        render(); window.scrollTo(0, document.body.scrollHeight);
+      }).catch(function (e) {
+        note.style.color = 'var(--red)';
+        note.textContent = e === 'hours' ? 'It is night where ' + first + ' is. Texts only go between 9 AM and 8 PM their time. Try again later.'
+          : e === 'opted out' ? first + ' asked us to stop, so this was not sent.'
+          : e === 'signed out' ? 'Please lock and sign in again, then send.' : 'It did not send. Check your signal and tap Send again.';
+        send.disabled = false; send.textContent = ch === 'email' ? 'Send email' : 'Send text';
+      });
+    });
+    add(w, ta, el('div', 'prev', (ch === 'email' ? 'Goes by email from ' + th.sender + '. ' : 'Goes by text from our 917 number. ') + 'We add the ending for you:\n' + ending), send, note);
+    return w;
+  }
+  function resume(p) {
+    PAUSED[p.key] = false; sendNote[p.key] = ''; render();
+    post({ token: getTok(), action: 'resume', email: p.email || '', phone: p.phone || '' }).then(function (x) { if (!x.j || !x.j.ok) throw 0; alertBar('Automatic messages are back on for ' + p.name + '.', true); })
+      .catch(function () { PAUSED[p.key] = true; render(); alertBar('That did not save. Check your signal and tap again.'); });
   }
 
   // ---------- log a call with someone who is not on any list ----------
-  var addOpen = false, addDraft = { name: '', phone: '', note: '' };
-  function addCall() {
-    var box = el('div', 'card');
-    if (!addOpen) { var o = el('button', 'btn ghost', '+ Log a call with someone else'); o.onclick = function () { addOpen = true; render(); }; return add(box, add(el('div', 'row'), o)); }
-    var w = el('div', 'reply'), err = el('div', 'note');
-    add(box, el('div', 'name', 'Who did you speak to?'));
+  var addDraft = { name: '', phone: '', note: '' };
+  function pageAdd(v) {
+    add(v, backBtn(), el('h1', null, 'Who did you speak to?'));
+    var box = el('div', 'card'), w = el('div', 'reply'), err = el('div', 'note');
     [['name', 'Name and business', 'text'], ['phone', 'Phone number', 'tel'], ['note', 'Note (you can skip this)', 'text']].forEach(function (f) {
-      var i = el('textarea'); i.rows = 1; i.placeholder = f[1]; i.setAttribute('aria-label', f[1]); i.setAttribute('inputmode', f[2]); i.style.minHeight = '48px'; i.value = addDraft[f[0]]; i.oninput = function () { addDraft[f[0]] = i.value; }; add(w, i);
+      var i = el('textarea'); i.rows = 1; i.placeholder = f[1]; i.setAttribute('aria-label', f[1]); i.setAttribute('inputmode', f[2]); i.style.minHeight = '52px'; i.value = addDraft[f[0]]; i.oninput = function () { addDraft[f[0]] = i.value; }; add(w, i);
     });
-    var r = el('div', 'row');
+    add(w, el('p', 'asktitle', 'How did it go?'));
     [['Interested', 'talked_interested'], ['Not interested', 'talked_not_interested'], ['No answer', 'no_answer']].forEach(function (x) {
-      var b = el('button', 'btn light', x[0]);
-      b.onclick = function () {
+      w.appendChild(btn('light wide', x[0], function () {
         var d = digits(addDraft.phone), nm = addDraft.name.trim();
         if (!nm || !/^\d{10}$/.test(d)) { err.textContent = !nm ? 'Add a name first.' : 'Add a 10 digit US phone number.'; err.style.color = 'var(--red)'; return; }
-        var known = people().concat(listPeople()).filter(function (p) { return p.phone === d; })[0], note = addDraft.note.trim();
-        addOpen = false; addDraft = { name: '', phone: '', note: '' };
-        save(known || { key: 'm:' + d, name: nm }, x[1], note);
-      };
-      r.appendChild(b);
+        var known = ALL.concat(LIST).filter(function (p) { return p.phone === d; })[0], note = addDraft.note.trim();
+        addDraft = { name: '', phone: '', note: '' };
+        save(known || { key: 'm:' + d, name: nm, phone: d }, x[1], note);
+      }));
     });
-    var cancel = el('button', 'btn ghost', 'Cancel'); cancel.onclick = function () { addOpen = false; render(); };
-    add(w, r, err, add(el('div', 'row'), cancel));
-    return add(box, w);
+    add(w, err); add(v, add(box, w));
   }
 
-  // ---------- pages ----------
-  function pageCalls(v, ps) {
-    var toCall = ps.filter(function (p) { return p.phone && !p.noCall && stateOf(p) === 'new'; });
-    var waiting = ps.filter(function (p) { return p.phone && stateOf(p) === 'waiting'; });
-    var lp = listPeople(); waiting = waiting.concat(lp.filter(function (p) { return stateOf(p) === 'waiting'; }));
-    var todo = lp.filter(function (p) { return stateOf(p) === 'new'; }), doneToday = lp.filter(function (p) { return p.call && String(p.call.at).slice(0, 10) === String(D.today || ''); }).length;
-    var total = toCall.length + todo.length;
-    add(v, el('h1', null, total ? 'Calls waiting for you' : 'All calls done'));
-    add(v, el('div', 'big', String(total)), el('p', 'lede', total === 1 ? 'person to call' : 'people to call'));
-    if (!total) { var e = el('div', 'empty'); add(e, el('div', null, 'Nice work. New people show up here as soon as they ask.')); add(v, e); }
-    add(v, addCall());
-    if (toCall.length) { add(v, el('div', 'sec', 'People who asked us (call first)')); toCall.forEach(function (p) { add(v, personCard(p, 'call')); }); }
-    var emailOnly = ps.filter(function (p) { return !p.phone && p.email && !p.noCall && stateOf(p) === 'new'; });
-    if (emailOnly.length) {
-      add(v, el('div', 'sec', 'Wrote back by email, no phone yet (' + emailOnly.length + ')'));
-      emailOnly.forEach(function (p) { p.notes = p.notes.concat(['Reply by email and ask for the best number to call.']); add(v, personCard(p, 'list')); });
-    }
-    if (waiting.length) { add(v, el('div', 'sec', 'Tried, no answer yet (' + waiting.length + ')')); waiting.forEach(function (p) { add(v, personCard(p, 'waiting')); }); }
-    var fu = ps.concat(lp).filter(function (p) { var f = followDue(p); return f && f.due <= String(D.today || ''); });
-    if (fu.length) {
-      add(v, el('div', 'sec', 'Follow up today (' + fu.length + ')'));
-      fu.forEach(function (p) { var f = followDue(p); p.notes = ['Interested. Touch ' + f.n + ' of 7: call or WhatsApp, ask for bank statements.'].concat(p.notes); add(v, personCard(p, 'call')); });
-    }
-    if (lp.length) {
-      add(v, el('div', 'sec', 'Today\'s call list (' + todo.length + ' left, ' + doneToday + ' done today)'));
-      var tip = el('div', 'card');
-      add(tip, el('div', 'name', 'These owners took a cash advance this year'));
-      add(tip, el('div', 'biz', 'Say: "Hi, this is Yonatan from Jennifer Funding in Brooklyn, a family business. We work with growing businesses on working capital. If you could use more room, we charge $0 broker, origination and underwriting fees, and cash often comes within the hour once approved. Can I WhatsApp you our link?"'));
-      add(tip, el('div', 'biz', 'Ask for their monthly sales and 3 months of bank statements. Never promise approval or a rate. If they say stop, tap No and never call again.'));
-      add(v, tip);
-      todo.forEach(function (p) { add(v, personCard(p, 'call')); });
+  // ---------- the four pages ----------
+  function head(v, title, n, words) { add(v, el('h1', null, title), el('div', 'big', String(n)), el('p', 'lede', words)); }
+  function pageCalls(v) {
+    var every = ALL.concat(LIST), docs = every.filter(function (p) { return stage(p) === 'docs'; });
+    var now = docs.filter(function (p) { return !tried(p); }), wait = docs.filter(tried);
+    var review = every.filter(function (p) { return stage(p) === 'review'; }), signed = every.filter(function (p) { return stage(p) === 'signed'; });
+    head(v, 'People to call', docs.length, docs.length === 1 ? 'person sent documents and is waiting for your call' : 'people sent documents and are waiting for your call');
+    if (!docs.length) add(v, el('div', 'empty', 'Nobody is waiting. People show up here as soon as they send their documents.'));
+    var open = function (p) { return function () { go({ key: p.key, view: 'card' }); }; };
+    var docLine = function (p) { var last = p.docs.map(function (d) { return String(d.at || ''); }).sort().pop(); return 'Sent ' + p.docs.length + (p.docs.length === 1 ? ' document' : ' documents') + (last && ago(last) ? ' · ' + ago(last) : ''); };
+    now.forEach(function (p) { add(v, card(p, docLine(p), true, p.notes[0], open(p))); });
+    wait.forEach(function (p) { add(v, card(p, 'No answer yet · you tried ' + ago(p.call.at), false, p.notes[0], open(p))); });
+    if (review.length) { add(v, el('div', 'sec', 'Under review (' + review.length + ')')); review.forEach(function (p) { add(v, card(p, 'Under review', false, p.notes[0], open(p))); }); }
+    if (signed.length) { add(v, el('div', 'sec', 'Signed (' + signed.length + ')')); signed.forEach(function (p) { add(v, card(p, 'Signed', false, p.notes[0], open(p))); }); }
+    add(v, el('div', 'sec', 'Spoke to someone else?'), btn('ghost wide', '+ Log a call', function () { go({ view: 'add' }); }));
+  }
+  function pageInterested(v) {
+    var ps = interested();
+    var going = ps.filter(function (p) { var s = stage(p); return s === 'replied' || s === 'amount'; });
+    var out = ps.filter(function (p) { return stage(p) === 'out'; });
+    var need = going.filter(needsAnswer);
+    going.sort(function (a, b) { return (needsAnswer(b) - needsAnswer(a)) || String(b.when).localeCompare(String(a.when)); });
+    head(v, 'People to answer', need.length, need.length === 1 ? 'person is waiting for your answer. Tap the name to read and reply.' : 'people are waiting for your answer. Tap a name to read and reply.');
+    if (!going.length) add(v, el('div', 'empty', 'Nobody yet. People show up here as soon as they write back.'));
+    going.forEach(function (p) {
+      var n = needsAnswer(p), lr = lastReply(p);
+      var tag = n ? 'Waiting for you' + (ago(p.saidAt) ? ' · ' + ago(p.saidAt) : '') : lr ? 'You answered ' + ago(lr) : p.isList || p.from === 'You added' ? 'Interested on the phone' : LABEL[stage(p)];
+      var c = card(p, tag, n, p.said ? '“' + p.said + '”' : p.notes[0], function () { go({ key: p.key, view: 'chat' }); });
+      var x = el('button', 'xout', '✕'); x.setAttribute('aria-label', 'Not going ahead'); x.title = 'Not going ahead';
+      x.onclick = function (e) { e.stopPropagation(); save(p, 'talked_not_interested'); };
+      c.classList.add('hasx'); c.insertBefore(x, c.firstChild); add(v, c);
+    });
+    if (out.length) {
+      add(v, el('div', 'sec', 'Not going ahead (' + out.length + ')'));
+      if (!showOut) add(v, btn('ghost wide', 'Show them', function () { showOut = true; render(); }));
+      else out.forEach(function (p) {
+        var c = el('div', 'card gone'); add(c, el('div', 'name', p.name), p.business ? el('div', 'biz', p.business) : null);
+        add(c, add(el('div', 'row'), btn('ghost', 'Bring back', function () { save(p, 'talked_interested'); }))); add(v, c);
+      });
     }
   }
-  function pageInterested(v, ps) {
-    var lpAll = listPeople();
-    ps = ps.concat(lpAll.filter(function (p) { var o = p.call && p.call.outcome; return o === 'talked_interested' || o === 'called_back'; }));
-    var asked = ps.length;
-    ps = ps.concat(lpAll.filter(function (p) { return p.call && p.call.outcome === 'archived'; }));
-    var going = ps.filter(function (p) { var s = stateOf(p); return s !== 'out'; });
-    var out = ps.filter(function (p) { return stateOf(p) === 'out'; });
-    add(v, el('h1', null, 'People who were interested'));
-    add(v, el('div', 'big', String(asked)), el('p', 'lede', 'business owners asked about cash so far'));
-    var st = el('div', 'stats');
-    var s1 = el('div', 'stat'); add(s1, el('b', null, String(going.length)), el('span', null, 'still going'));
-    var s2 = el('div', 'stat'); add(s2, el('b', null, String(out.length)), el('span', null, 'did not work out'));
-    add(st, s1, s2); add(v, st);
-    if (going.length) add(v, el('div', 'sec', 'Still going'));
-    going.forEach(function (p) {
-      var c = personCard(p, 'list'); c.style.position = 'relative'; c.style.paddingRight = '58px';
-      var x = el('button', 'xout', '✕'); x.setAttribute('aria-label', 'Did not work out'); x.title = 'Did not work out';
-      x.onclick = function () { save(p, 'talked_not_interested'); };
-      c.insertBefore(x, c.firstChild); add(v, c);
-    });
-    out.sort(function (a, b) { return (a.call.outcome === 'archived') - (b.call.outcome === 'archived'); });
-    if (out.length) add(v, el('div', 'sec', 'Did not work out or taken off the list'));
-    out.forEach(function (p) {
-      var c = personCard(p, 'list'); c.classList.add('gone');
-      var back = el('button', 'btn ghost', 'Bring back'); back.onclick = function () { save(p, 'talked_interested'); };
-      add(c, add(el('div', 'row'), back)); add(v, c);
-    });
+  function pagePast(v) {
+    var todo = LIST.filter(function (p) { return stateOf(p) === 'new'; }), wait = LIST.filter(function (p) { return stateOf(p) === 'waiting'; });
+    var doneToday = LIST.filter(function (p) { return p.call && String(p.call.at).slice(0, 10) === String(D.today || ''); }).length;
+    head(v, 'Past clients', todo.length, (todo.length === 1 ? 'past client' : 'past clients') + ' left to call' + (doneToday ? ' · ' + doneToday + ' done today' : '') + '. Tap a name to call.');
+    var open = function (p) { return function () { go({ key: p.key, view: 'card' }); }; };
+    todo.slice(0, pastShown).forEach(function (p) { add(v, card(p, p.notes[0] || 'Past client', false, null, open(p))); });
+    if (todo.length > pastShown) add(v, btn('ghost wide', 'Show more names', function () { pastShown += 30; render(); }));
+    if (wait.length) { add(v, el('div', 'sec', 'Tried, no answer yet (' + wait.length + ')')); wait.forEach(function (p) { add(v, card(p, 'You tried ' + ago(p.call.at), false, null, open(p))); }); }
   }
   function results(metric) { var r = (D.results || []).filter(function (x) { return x.metric === metric; })[0]; return r ? num(r.value) : 0; }
   function smsThreads() {
@@ -462,25 +606,28 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
     return Object.keys(by).map(function (k) { var ms = by[k].sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); }); var them = ms.filter(function (m) { return m.role === 'them'; })[0] || ms[0]; return { name: them.name || digits(them.phone) || 'WhatsApp chat', phone: them.phone || '', msgs: ms }; });
   }
   function pageChannels(v) {
-    if (sub) return pageChannel(v, sub);
-    add(v, el('h1', null, 'Where people come from'), el('p', 'lede', 'Tap a box to see the messages.'));
+    add(v, el('h1', null, 'Where people come from'), el('p', 'lede', 'Tap a box to see more.'));
     var ads = D.meta_ads || [], spend = ads.reduce(function (t, a) { return t + num(a.spend); }, 0), adLeads = ads.reduce(function (t, a) { return t + num(a.leads); }, 0);
-    var emailInterested = (D.replies || []).filter(function (r) { return r.channel === 'Cold email' && !/Opt-out|Auto reply/i.test(r.status || ''); }).length;
+    var emailInterested = (D.replies || []).filter(function (r) { return r.channel === 'Cold email' && !r.test && !/Opt-out|Auto reply/i.test(r.status || ''); }).length;
     var th = smsThreads(), wt = waThreads();
     var tiles = el('div', 'tiles');
     [['email', '✉️', 'Emails', results('Emails sent').toLocaleString('en-US'), 'sent · ' + emailInterested + ' interested'],
      ['sms', '💬', 'Texts', D.people_texted ? D.people_texted.toLocaleString('en-US') : String(th.length), D.people_texted ? 'people texted · ' + th.length + ' wrote back' : th.length === 1 ? 'person texted back' : 'people texted back'],
      ['meta', '📣', 'Facebook ads', String(adLeads), (adLeads === 1 ? 'lead' : 'leads') + ' · ' + money(spend) + ' spent'],
      ['wa', '🟢', 'WhatsApp', wt.length ? String(wt.length) : '—', wt.length ? 'chats' : 'getting set up']].forEach(function (x) {
-      var b = el('button', 'tile'); b.onclick = function () { sub = x[0]; render(); window.scrollTo(0, 0); };
+      var b = el('button', 'tile'); b.onclick = function () { go({ sub: x[0] }); };
       var top = el('div'); add(top, el('div', 'ic', x[1]), el('div', 't', x[2]));
       var bot = el('div'); add(bot, el('b', null, x[3]), el('span', null, x[4]));
       add(b, top, bot); tiles.appendChild(b);
     });
     add(v, tiles);
   }
+  function chatBtn(match) {
+    var p = ALL.filter(match)[0]; if (!p || stage(p) === 'out') return null;
+    return btn('ghost wide', '💬 Read and answer', function () { tab = 'interested'; stack = []; go({ key: p.key, view: 'chat' }); });
+  }
   function pageChannel(v, which) {
-    var back = el('button', 'back', '‹ Back'); back.onclick = function () { sub = null; render(); }; add(v, back);
+    add(v, backBtn());
     if (which === 'email') {
       add(v, el('h1', null, 'Emails'));
       var st = el('div', 'stats');
@@ -492,11 +639,13 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
         add(v, sd);
       }
       add(v, el('div', 'sec', 'People who wrote back'));
-      var allEm = (D.replies || []).filter(function (r) { return r.channel === 'Cold email'; });
+      var allEm = (D.replies || []).filter(function (r) { return r.channel === 'Cold email' && (!r.test || TEST); });
       var other = allEm.filter(function (r) { return /Opt-out|Auto reply/i.test(r.status || ''); }).length;
       if (other) add(v, el('p', 'lede', other + ' other replies were out-of-office notes or people asking to stop. Those are left out.'));
       allEm.filter(function (r) { return !/Opt-out|Auto reply/i.test(r.status || ''); }).forEach(function (r) {
-        var c = el('div', 'card'); add(c, el('div', 'name', r.name), r.business ? el('div', 'biz', r.business) : null, el('div', 'msg them', r.what_they_said), r.extra ? el('div', 'biz', r.extra) : null, el('div', 'when', r.date), /no unsolicited calls/i.test(r.what_they_said || '') ? null : callRow(r.phone || ''), /no unsolicited calls/i.test(r.what_they_said || '') ? null : msgRow(r.phone || ''), emailReply(emailOf(r), r.name)); add(v, c);
+        var c = el('div', 'card'), em = emailOf(r).toLowerCase();
+        add(c, el('div', 'name', r.name), r.business ? el('div', 'biz', r.business) : null, el('div', 'msg them', r.what_they_said), el('div', 'when', r.date),
+          chatBtn(function (p) { return em && String(p.email || '').toLowerCase() === em; })); add(v, c);
       });
     }
     if (which === 'sms') {
@@ -504,9 +653,9 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
       var th = smsThreads();
       if (!th.length) add(v, el('div', 'empty', 'No text replies yet.'));
       th.forEach(function (t) {
-        var c = el('div', 'card'); add(c, el('div', 'name', t.name), el('div', 'biz', t.phone.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3')), D.text_people && D.text_people[t.phone] && D.text_people[t.phone].extra ? el('div', 'biz', D.text_people[t.phone].extra) : null);
+        var c = el('div', 'card'); add(c, el('div', 'name', t.name), el('div', 'biz', pretty(t.phone)), D.text_people && D.text_people[t.phone] && D.text_people[t.phone].extra ? el('div', 'biz', D.text_people[t.phone].extra) : null);
         t.msgs.forEach(function (m) { add(c, el('div', 'msg them', m.message)); });
-        add(c, el('div', 'when', 'Last text ' + ago(t.msgs[t.msgs.length - 1].received_at)), callRow(t.raw), msgRow(t.raw)); add(v, c);
+        add(c, el('div', 'when', 'Last text ' + ago(nyIso(t.msgs[t.msgs.length - 1].received_at))), chatBtn(function (p) { return p.phone === t.phone; })); add(v, c);
       });
     }
     if (which === 'meta') {
@@ -529,19 +678,29 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
       wt.forEach(function (t) {
         var c = el('div', 'card'); add(c, el('div', 'name', t.name));
         t.msgs.forEach(function (m) { add(c, el('div', 'msg ' + (m.role === 'them' ? 'them' : 'us'), m.text)); });
-        add(c, el('div', 'when', 'Last message ' + ago(t.msgs[t.msgs.length - 1].at)), callRow(t.phone), msgRow(t.phone)); add(v, c);
+        add(c, el('div', 'when', 'Last message ' + ago(t.msgs[t.msgs.length - 1].at)), callRow(t.phone)); add(v, c);
       });
     }
   }
 
   function render() {
     var v = $('view'); v.replaceChildren();
-    var ps = people();
-    var n = ps.filter(function (p) { return p.phone && !p.noCall && stateOf(p) === 'new'; }).length + listPeople().filter(function (p) { return stateOf(p) === 'new'; }).length;
-    var nb = $('nb'); nb.replaceChildren(); if (n) nb.appendChild(el('span', 'badge', String(n)));
+    ALL = people(); LIST = listPeople(ALL);
+    var nCall = ALL.concat(LIST).filter(function (p) { return stage(p) === 'docs'; }).length;
+    var nAns = interested().filter(function (p) { var s = stage(p); return (s === 'replied' || s === 'amount') && needsAnswer(p); }).length;
+    [['nb', nCall], ['nbi', nAns]].forEach(function (x) { var b = $(x[0]); b.replaceChildren(); if (x[1]) b.appendChild(el('span', 'badge', String(x[1]))); });
     document.querySelectorAll('.nav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); });
-    if (tab === 'calls') pageCalls(v, ps);
-    if (tab === 'interested') pageInterested(v, ps);
+    var top = stack[stack.length - 1];
+    if (top) {
+      if (top.sub) return pageChannel(v, top.sub);
+      if (top.view === 'add') return pageAdd(v);
+      var p = find(top.key);
+      if (p) return top.view === 'chat' ? pageChat(v, p) : pageCard(v, p);
+      stack = [];
+    }
+    if (tab === 'calls') pageCalls(v);
+    if (tab === 'interested') pageInterested(v);
+    if (tab === 'past') pagePast(v);
     if (tab === 'channels') pageChannels(v);
   }
 
@@ -565,7 +724,7 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
   function eye(btn, input) { btn.addEventListener('click', function () { var on = input.type === 'password'; input.type = on ? 'text' : 'password'; btn.textContent = on ? '🙈' : '👁'; btn.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); }); }
   eye($('eye'), $('pw')); eye($('neye'), $('npw'));
   $('gate').addEventListener('submit', function (e) { e.preventDefault(); load({ password: $('pw').value }); });
-  $('lock').addEventListener('click', function () { forget(); $('pw').value = ''; show(false); });
+  $('lock').addEventListener('click', function () { forget(); $('pw').value = ''; stack = []; show(false); });
   $('forgot').addEventListener('click', function () {
     $('forgot').disabled = true;
     post({ action: 'forgot' }).then(function (x) {
@@ -586,8 +745,12 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
       $('resetf').classList.add('hidden'); setTok(x.j.token, true); load({ token: x.j.token });
     }).catch(function () { $('nerr').textContent = 'Could not save. Try again.'; }).then(function () { $('ngo').disabled = false; });
   });
-  document.querySelectorAll('.nav button').forEach(function (b) { b.addEventListener('click', function () { tab = b.getAttribute('data-tab'); sub = null; openAsk = {}; render(); window.scrollTo(0, 0); }); });
-  document.addEventListener('visibilitychange', function () { var t = getTok(); if (!document.hidden && t && D) load({ token: t }); });
+  document.querySelectorAll('.nav button').forEach(function (b) { b.addEventListener('click', function () { tab = b.getAttribute('data-tab'); stack = []; openAsk = {}; render(); window.scrollTo(0, 0); }); });
+  // While he types, the bottom bar gets out of the way of the iPhone keyboard.
+  document.addEventListener('focusin', function (e) { if (e.target && e.target.tagName === 'TEXTAREA') document.body.classList.add('typing'); });
+  document.addEventListener('focusout', function () { setTimeout(function () { var a = document.activeElement; if (!a || a.tagName !== 'TEXTAREA') document.body.classList.remove('typing'); }, 150); });
+  // Coming back to the page: fresh numbers, unless he is in the middle of writing.
+  document.addEventListener('visibilitychange', function () { var t = getTok(), a = document.activeElement; if (!document.hidden && t && D && !(a && a.tagName === 'TEXTAREA')) load({ token: t }); });
   var saved = getTok(); if (saved && !rt) load({ token: saved });
 })();
 </script>
