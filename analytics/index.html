@@ -528,12 +528,12 @@ body.typing .nav{display:none}
     if (th.loading) add(box, el('div', 'empty', 'Getting the messages…'));
     else if (th.failed) add(box, el('div', 'empty', 'Could not get the messages.'), btn('ghost wide', 'Try again', function () { TH[p.key] = null; render(); }));
     else {
-      var msgs = (th.msgs || []).slice();
+      var msgs = (th.msgs || []).slice(), fromHistory = msgs.slice();
       (D.calls || []).forEach(function (c) { // answers sent from this page that the mail or text history does not show
         if (c.person_key !== p.key || c.auto_text !== 'manual reply') return;
         var mm = /^You replied by (email|text): "([\s\S]*?)"?$/.exec(c.note || ''); if (!mm) return;
         var t = Date.parse(c.at);
-        if (msgs.some(function (x) { return x.dir !== 'in' && Math.abs(Date.parse(x.at) - t) < 5 * 60000; })) return;
+        if (fromHistory.some(function (x) { return x.dir !== 'in' && Math.abs(Date.parse(x.at) - t) < 5 * 60000; })) return;
         msgs.push({ dir: 'out', ch: mm[1], at: c.at, text: mm[2] });
       });
       if (!msgs.some(function (m) { return m.dir === 'in'; }) && p.said) msgs.push({ dir: 'in', ch: p.from === 'Cold email' ? 'email' : p.from === 'Texted back' ? 'text' : '', at: p.saidAt, text: p.said });
