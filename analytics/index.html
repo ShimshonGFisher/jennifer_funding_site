@@ -61,6 +61,14 @@ h1{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:
 .rowc.hasx .chev{top:auto;bottom:13px;transform:none}
 .xout{position:absolute;top:3px;right:3px;width:44px;height:44px;border-radius:50%;border:0;background:none;color:#7C8885;display:flex;align-items:center;justify-content:center}
 .xout:active{background:var(--fill)}
+.rowc.hasbtn{padding-right:16px}
+.rowc.hasbtn .name,.rowc.hasbtn .biz,.rowc.hasbtn .said{padding-right:26px}
+.rowc.hasbtn .chev{top:26px;transform:none}
+.rowbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:17px;font-weight:600}
+.rowbtn:active{opacity:.8}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));max-width:496px;margin:0 auto;background:var(--ink);color:#fff;border-radius:12px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:10px;font-size:16px;z-index:6;box-shadow:0 6px 24px rgba(22,33,31,.25)}
+.toast span{flex:1;padding:10px 0}
+.toast button{flex:none;border:0;background:none;color:#9FE0D6;font-weight:700;font-size:17px;min-height:46px;padding:0 12px}
 .textbtn{flex:none;border:0;background:none;color:var(--accent);font-size:16px;font-weight:600;min-height:44px;padding:0 8px}
 
 .card{background:var(--surface);border-radius:14px;padding:16px;margin-bottom:14px}
@@ -229,7 +237,8 @@ body.typing .nav{display:none}
     right: '<path d="m9 18 6-6-6-6"/>',
     left: '<path d="m15 18-6-6 6-6"/>',
     x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
-    plus: '<path d="M12 5v14"/><path d="M5 12h14"/>'
+    plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>'
   };
   function ico(name, size) {
     var g = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), z = String(size || 20);
@@ -376,11 +385,29 @@ body.typing .nav{display:none}
   window.addEventListener('popstate', function () { if (skipPop) { skipPop--; return; } if (stack.length) { stack.pop(); openAsk = {}; render(); window.scrollTo(0, 0); } });
   function backBtn() { var b = withIco(el('button', 'back', 'Back'), 'left', 24); b.onclick = back; return b; }
 
+  var toastT = 0;
+  function toast(text, undo) {
+    var t = $('toast'); if (!t) { t = el('div', 'toast'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.replaceChildren(el('span', null, text)); t.classList.remove('hidden');
+    if (undo) { var b = el('button', null, 'Undo'); b.onclick = function () { t.classList.add('hidden'); undo(); }; t.appendChild(b); }
+    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.add('hidden'); }, 10000);
+  }
+  // One tap closes a deal out. Undo puts the person back where they were.
+  function markSigned(p) {
+    var before = stage(p);
+    save(p, 'signed');
+    toast(p.name + ' is signed.', function () { save(p, before === 'review' ? 'under_review' : 'talked_interested'); });
+  }
+  function signBtn(p) {
+    var b = withIco(el('button', 'rowbtn', 'Signed'), 'check', 20); b.setAttribute('aria-label', 'Mark ' + p.name + ' as signed');
+    b.onclick = function (e) { e.stopPropagation(); markSigned(p); };
+    return b;
+  }
   function save(p, outcome, note) {
     D.calls = (D.calls || []).concat([{ person_key: p.key, name: p.name, outcome: outcome, at: new Date().toISOString(), note: note || '' }]);
     var st = { under_review: 'in_underwriting', signed: 'funded', talked_interested: 'contacted' }[outcome];
     if (st) (D.leads || []).forEach(function (l) { if ((p.phone && digits(l.phone) === p.phone) || (p.email && emailOf(l).toLowerCase() === p.email.toLowerCase())) { if (st !== 'contacted' || /funded|in_underwriting|declined/.test(l.status || '')) l.status = st; } });
-    var said = { no_answer: 'Saved: no answer.', left_message: 'Saved: you left a message.', under_review: p.name + ' is now under review.', signed: p.name + ' is signed. Well done!', talked_not_interested: p.name + ' is marked not going ahead.', archived: p.name + ' is off the list.', not_real: p.name + ' is off the list.', talked_interested: p.name + ' is on your Interested page.', note: 'Note saved.' }[outcome] || 'Saved.';
+    var said = { no_answer: 'Saved: no answer.', left_message: 'Saved: you left a message.', under_review: p.name + ' is now under review.', signed: p.name + ' is signed.', talked_not_interested: p.name + ' is marked not going ahead.', archived: p.name + ' is off the list.', not_real: p.name + ' is off the list.', talked_interested: p.docs && p.docs.length ? p.name + ' is back on your Calls page.' : p.name + ' is on your Interested page.', note: 'Note saved.' }[outcome] || 'Saved.';
     if (outcome !== 'note' && stack.length) back(); else render();
     alertBar(said, true);
     post({ token: getTok(), action: 'log_call', person_key: p.key, name: p.name, email: p.email || '', outcome: outcome, note: note || '' })
@@ -397,7 +424,7 @@ body.typing .nav{display:none}
     var c = el('div', 'rowc'); c.setAttribute('role', 'button'); c.tabIndex = 0;
     add(c, el('div', 'name', p.name), p.business ? el('div', 'biz', p.business) : null, line ? el('div', 'said', line) : null);
     var t = el('div'); add(t, el('span', 'tag' + (hot ? ' hot' : ''), tag)); add(c, t, add(el('span', 'chev'), ico('right', 20)));
-    c.onclick = onTap; c.onkeydown = function (e) { if (e.key === 'Enter') onTap(); };
+    c.onclick = onTap; c.onkeydown = function (e) { if (e.key === 'Enter' && e.target === c) onTap(); };
     return c;
   }
   function callRow(phone) {
@@ -460,13 +487,14 @@ body.typing .nav{display:none}
     var q = el('div', 'card');
     if (openAsk[p.key] === 'spoke') {
       if (past) add(q, ask('Are they interested?', [['Yes', function () { save(p, 'talked_interested'); }], ['No', function () { save(p, 'talked_not_interested'); }], ['Not a real business', function () { save(p, 'not_real'); }]]));
-      else add(q, ask('What now?', [['Under review', function () { save(p, 'under_review'); }], ['Signed', function () { save(p, 'signed'); }], ['Not going ahead', function () { save(p, 'talked_not_interested'); }]]));
+      else add(q, ask('What now?', [['Under review', function () { save(p, 'under_review'); }], ['Signed', function () { markSigned(p); }], ['Not going ahead', function () { save(p, 'talked_not_interested'); }]]));
     } else if (st === 'review' && !past) {
-      add(q, ask('This one is under review. What now?', [['Signed', function () { save(p, 'signed'); }], ['Not going ahead', function () { save(p, 'talked_not_interested'); }]]));
+      add(q, ask('This one is under review. What now?', [['Signed', function () { markSigned(p); }], ['Not going ahead', function () { save(p, 'talked_not_interested'); }]]));
     } else if (st === 'signed' && !past) {
-      add(q, el('div', 'done', 'Signed. Well done!'), ask('Was that a mistake?', [['Back to under review', function () { save(p, 'under_review'); }], ['Not going ahead', function () { save(p, 'talked_not_interested'); }]]));
+      add(q, el('div', 'done', 'Signed.'), ask('Was that a mistake?', [['Not signed yet', function () { save(p, 'talked_interested'); }], ['Back to under review', function () { save(p, 'under_review'); }], ['Not going ahead', function () { save(p, 'talked_not_interested'); }]]));
     } else {
       add(q, ask('After the call, tap what happened', [['We spoke', function () { openAsk[p.key] = 'spoke'; render(); }], ['No answer', function () { save(p, 'no_answer'); }], ['Left a message', function () { save(p, 'left_message'); }]]));
+      if (!past) add(q, ask('Did they sign?', [['Signed', function () { markSigned(p); }]]));
     }
     add(v, q);
     var m = el('div', 'card');
@@ -606,8 +634,9 @@ body.typing .nav{display:none}
     if (!docs.length) add(v, el('div', 'empty', 'Nobody is waiting. People show up here as soon as they send their documents.'));
     var open = function (p) { return function () { go({ key: p.key, view: 'card' }); }; };
     var docLine = function (p) { var last = p.docs.map(function (d) { return String(d.at || ''); }).sort().pop(); return 'Sent ' + p.docs.length + (p.docs.length === 1 ? ' document' : ' documents') + (last && ago(last) ? ' · ' + ago(last) : ''); };
-    rows(v, now.concat(wait), function (p) { return tried(p) ? card(p, 'No answer yet · you tried ' + ago(p.call.at), false, p.notes[0], open(p)) : card(p, docLine(p), true, p.notes[0], open(p)); });
-    if (review.length) { add(v, el('div', 'sec', 'Under review (' + review.length + ')')); rows(v, review, function (p) { return card(p, 'Under review', false, p.notes[0], open(p)); }); }
+    var withSign = function (c, p) { c.classList.add('hasbtn'); return add(c, signBtn(p)); };
+    rows(v, now.concat(wait), function (p) { return withSign(tried(p) ? card(p, 'No answer yet · you tried ' + ago(p.call.at), false, p.notes[0], open(p)) : card(p, docLine(p), true, p.notes[0], open(p)), p); });
+    if (review.length) { add(v, el('div', 'sec', 'Under review (' + review.length + ')')); rows(v, review, function (p) { return withSign(card(p, 'Under review', false, p.notes[0], open(p)), p); }); }
     if (signed.length) { add(v, el('div', 'sec', 'Signed (' + signed.length + ')')); rows(v, signed, function (p) { return card(p, 'Signed', false, p.notes[0], open(p)); }); }
     add(v, el('div', 'sec', 'Spoke to someone else?'), withIco(btn('ghost wide', 'Log a call', function () { go({ view: 'add' }); }), 'plus', 20));
   }
