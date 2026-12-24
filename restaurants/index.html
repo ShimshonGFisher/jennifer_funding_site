@@ -345,7 +345,7 @@ footer .wrap{display:grid;gap:12px}
   <label>How much would help?<select id="amt"><option>$10,000 to $25,000</option><option>$25,000 to $50,000</option><option>$50,000 to $100,000</option><option>$100,000 to $250,000</option><option>$250,000+</option></select></label>
   <button class="btn main" type="submit">See what I qualify for</button>
   <p class="msg" id="msg" role="status"></p>
-  <label class="consent"><input type="checkbox" id="consent"> <span id="consent-text">I agree Jennifer Funding may contact me about my request by phone, text, WhatsApp or email.</span></label>
+  <label class="consent"><input type="checkbox" id="consent"> <span id="consent-text">I agree to receive text messages from Jennifer Funding about my request, including account notifications, reminders and alerts, which may be sent by an autodialer. Agreeing isn't a condition of any purchase. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. I also agree to the <a href="/terms/" target="_blank" rel="noopener">Terms of Use</a> and <a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
   <input id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
   <p class="form-note">Checking costs nothing. Reply STOP to any text to opt out. See our <a href="/privacy/">Privacy Policy</a>.</p>
  </form>
@@ -413,13 +413,12 @@ $("f").addEventListener("submit", async e => {
  m.classList.add("show");
  const need = ["name","biz","phone"].filter(id => !$(id).value.trim());
  if (need.length){ m.textContent = "Please fill in your name, business name and phone."; return; }
- if (!$("consent").checked){ m.textContent = "Please tick the box so we're allowed to contact you."; return; }
  btn.disabled = true; m.textContent = "Sending...";
  try {
   const r = await fetch(API + "jenniferLead", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
    full_name:$("name").value, business_name:$("biz").value, phone:$("phone").value, email:$("email").value,
    industry:$("ind").value, monthly_sales:$("sales").value, amount_range:$("amt").value, channel:"form",
-   source_domain:SRC, source_page:(key + (ADS ? " | " + ADS : "")).slice(0, 200), contact_consent:true, consent_text:$("consent-text").textContent, website:$("website").value })});
+   source_domain:SRC, source_page:(key + (ADS ? " | " + ADS : "")).slice(0, 200), contact_consent:$("consent").checked, consent_text:$("consent-text").textContent, website:$("website").value })});
   const d = await r.json().catch(() => ({}));
   if (r.ok && d.ok){ m.textContent = "Thank you! A real person will reach out soon, usually the same day. Want to talk now? WhatsApp +1 (917) 682-5285."; const who = {n:$("name").value.trim(), b:$("biz").value.trim()}; if (window.jfTrack) jfTrack("Lead", {content_category: key}, {eventID: d.id || undefined}); $("f").reset(); if (d.id && d.doc_token) showDocs(d.id, d.doc_token, who); }
   else { m.textContent = (d && d.error) || "Something went wrong. Please WhatsApp us at +1 (917) 682-5285."; }
