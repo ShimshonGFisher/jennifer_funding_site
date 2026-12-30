@@ -321,7 +321,8 @@ body.typing .nav{display:none}
       if (r.test && !TEST) return;
       if (/not removed|stop|unsubscribe/i.test((r.status || '') + ' ' + (r.what_they_said || '')) && !/interested/i.test(r.what_they_said || '')) return;
       if (/Opt-out|Auto reply/i.test(r.status || '')) return;
-      if (/^\s*(please\s+)?(remove(?!\s+(the|your|any|all|that|those|this)\b)|take me off)/i.test(r.what_they_said || '') && !/interested/i.test(r.what_they_said || '')) return; // a reply that opens with "Remove" is someone asking to be taken off
+      var said0 = r.what_they_said || '', keen = /\binterested\b/i.test(said0) && !/\b(not|no longer|isn'?t|aren'?t) interested\b/i.test(said0);
+      if (/^\s*(please\s+)?(remove(?!\s+(the|your|any|all|that|those|this)\b)|take (me|us) off|unsubscribe|stop\b|no thanks?\b|no thank you|nope\b)/i.test(said0) && !keen) return; // opens with Remove, Stop, Unsubscribe or No thanks: they asked to be left alone
       if (AUTO.test(r.what_they_said || '') && !/interested/i.test(r.what_they_said || '') && !AMT.test(r.what_they_said || '')) return; // an automatic note, not a person
       var rp = digits(r.phone), usPhone = isUS(r.phone) && /^\d{10}$/.test(rp), at = iso(r.at || r.date);
       var rKey = usPhone ? rp : 'n:' + (r.name || '').toLowerCase();
@@ -338,7 +339,7 @@ body.typing .nav{display:none}
     Object.keys(waByChat).forEach(function (k) { var m = waByChat[k]; put(digits(m.phone) || ('wa:' + k), { name: m.name || 'WhatsApp chat', business: '', phone: digits(m.phone), from: 'WhatsApp', when: iso(m.at), said: m.text || '', saidAt: iso(m.at), notes: [] }); });
     // Everyone who texted back, unless they asked us to stop.
     smsThreads().forEach(function (t) {
-      if (!isUS(t.raw) || !/^\d{10}$/.test(t.phone) || t.msgs.some(function (m) { return /\b(stop|unsubscribe|remove me|wrong number|not interested)\b|^\s*no\.?\s*$/i.test(m.message || ''); })) return;
+      if (!isUS(t.raw) || !/^\d{10}$/.test(t.phone) || t.msgs.some(function (m) { return /\b(stop|unsubscribe|remove me|take (me|us) off|wrong number|not interested|no thanks?|no thank you)\b|^\s*(no|nope)\.?\s*$|^\s*(please\s+)?remove\s*[.!]?\s*$/i.test(m.message || ''); })) return;
       var c = (D.text_people || {})[t.phone] || {}, m = t.msgs[t.msgs.length - 1], at = nyIso(m.received_at);
       put(t.phone, { name: c.name || c.business || t.name, business: c.name ? c.business || '' : '', realBiz: !!c.business, phone: t.phone, from: 'Texted back', when: at, said: m.message || '', saidAt: at,
         notes: [c.extra].filter(Boolean), amount: t.msgs.some(function (x) { return AMT.test(x.message || ''); }) ? 'yes' : '' });
