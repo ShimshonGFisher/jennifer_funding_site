@@ -282,7 +282,7 @@ body.typing .nav{display:none}
     return (D.stops || []).some(function (x) { return x.why === why && ((p.phone && x.id === p.phone) || (em && x.id === em)); });
   }
   function people() {
-    var map = {}, list = [], byEmail = {};
+    var map = {}, list = [], byEmail = {}, moved = [];
     function put(key, p) {
       var em = String(p.email || '').toLowerCase();
       if (!map[key] && em && byEmail[em]) key = byEmail[em];
@@ -317,7 +317,12 @@ body.typing .nav{display:none}
       if (/Opt-out|Auto reply/i.test(r.status || '')) return;
       if (AUTO.test(r.what_they_said || '') && !/interested/i.test(r.what_they_said || '') && !AMT.test(r.what_they_said || '')) return; // an automatic note, not a person
       var rp = digits(r.phone), usPhone = isUS(r.phone) && /^\d{10}$/.test(rp), at = iso(r.at || r.date);
-      put(usPhone ? rp : 'n:' + (r.name || '').toLowerCase(), { name: r.name, business: r.business || '', realBiz: !!r.business, phone: usPhone ? rp : '', email: emailOf(r),
+      var rKey = usPhone ? rp : 'n:' + (r.name || '').toLowerCase();
+      if (r.was) { // our lists gave us this person's phone or full name since they first wrote, so their notes sit under the older key
+        var wp = digits(r.was.phone), wKey = isUS(r.was.phone) && /^\d{10}$/.test(wp) ? wp : 'n:' + (r.was.name || '').toLowerCase();
+        if (wKey !== rKey) moved.push([wKey, rKey, emailOf(r).toLowerCase()]);
+      }
+      put(rKey, { name: r.name, business: r.business || '', realBiz: !!r.business, phone: usPhone ? rp : '', email: emailOf(r),
         from: r.channel === 'Cold email' ? 'Cold email' : 'Facebook Messenger', when: at, said: r.what_they_said || '', saidAt: at, notes: [r.extra].filter(Boolean),
         amount: AMT.test(r.what_they_said || '') ? 'yes' : '', noCall: /no unsolicited calls/i.test(r.what_they_said || '') });
     });
@@ -334,6 +339,12 @@ body.typing .nav{display:none}
     emailOnly.forEach(function (p) { put('e:' + p.email.toLowerCase(), p); });
     // Calls Yonatan added himself (someone who was not on any list).
     (D.calls || []).forEach(function (c) { if (/^m:\d{10}$/.test(c.person_key)) put(c.person_key, { name: c.name, business: '', phone: c.person_key.slice(2), from: 'You added', when: iso(c.at), notes: [] }); });
+    // Bring call notes along to the person's new key, unless somebody else still goes by the old one.
+    moved.forEach(function (m) {
+      if (map[m[0]]) return;
+      var to = (m[2] && byEmail[m[2]]) || m[1];
+      (D.calls || []).forEach(function (c) { if (c.person_key === m[0]) c.person_key = to; });
+    });
     var last = lastCalls();
     list.forEach(function (p) { p.call = last[p.key] || null; p.paused = PAUSED[p.key] != null ? PAUSED[p.key] : isStopped(p, 'replied'); });
     return list;
