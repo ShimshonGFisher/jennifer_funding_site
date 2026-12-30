@@ -273,8 +273,9 @@ body.typing .nav{display:none}
     var bits = [];
     if (l.amount_range) bits.push(/^Asked for/.test(l.amount_range) ? l.amount_range : 'Wants ' + l.amount_range);
     if (l.monthly_sales) bits.push('sales ' + l.monthly_sales + ' a month');
+    if (l.extra) bits = [bits.join(', '), l.extra].filter(Boolean); else bits = bits.length ? [bits.join(', ')] : []; // l.extra: what our own lists say about them (past advance, other numbers)
     return { name: l.full_name || 'No name', business: l.business_name || l.industry || '', realBiz: !!l.business_name, phone: isUS(l.phone) ? digits(l.phone) : '', email: emailOf(l),
-      from: sourceOf(l), when: iso(l.created_date), notes: bits.length ? [bits.join(', ')] : [], docs: l.docs || [], paused: false, amount: l.amount_text || l.amount_range || '', lstatus: l.status || '' };
+      from: sourceOf(l), when: iso(l.created_date), notes: bits, docs: l.docs || [], paused: false, amount: l.amount_text || l.amount_range || '', lstatus: l.status || '' };
   }
   // Automatic messages are stopped for someone when the server holds a stop mark for their phone or email.
   function isStopped(p, why) {
@@ -288,7 +289,7 @@ body.typing .nav{display:none}
       if (!map[key] && em && byEmail[em]) key = byEmail[em];
       var o = map[key];
       if (o) {
-        o.notes = o.notes.concat(p.notes || []);
+        (p.notes || []).forEach(function (n) { if (o.notes.indexOf(n) < 0) o.notes.push(n); }); // the same line can come from two places
         if (String(p.name).length > String(o.name).length) o.name = p.name;
         if (p.email && !o.email) o.email = p.email;
         if (p.phone && !o.phone) o.phone = p.phone;
@@ -309,6 +310,11 @@ body.typing .nav{display:none}
     (D.leads || []).forEach(function (l) {
       if (l.test && !TEST) return;
       if (isUS(l.phone)) put(digits(l.phone), leadPerson(l)); // overseas numbers on a US form are almost always junk
+      else if (!String(l.phone || '').trim() && isUS(l.book_phone)) { // no phone on the form, but our lists know one
+        var bp = leadPerson(l); bp.phone = digits(l.book_phone);
+        if (bp.email) moved.push(['e:' + bp.email.toLowerCase(), bp.phone, bp.email.toLowerCase()]);
+        put(bp.phone, bp);
+      }
       else if (!String(l.phone || '').trim() && emailOf(l)) emailOnly.push(leadPerson(l));
     });
     (D.replies || []).forEach(function (r) {
@@ -438,6 +444,7 @@ body.typing .nav{display:none}
   // ---------- small pieces ----------
   function card(p, tag, hot, line, onTap) {
     var c = el('div', 'rowc'); c.setAttribute('role', 'button'); c.tabIndex = 0;
+    if (line) line = String(line).replace(/^Other numbers: [^.]*\.\s*(?=\S)/, ''); // in a list, lead with the past advance; the person's page shows the other numbers
     add(c, el('div', 'name', p.name), p.business ? el('div', 'biz', p.business) : null, line ? el('div', 'said', line) : null);
     var t = el('div'); add(t, el('span', 'tag' + (hot ? ' hot' : ''), tag)); add(c, t, add(el('span', 'chev'), ico('right', 20)));
     c.onclick = onTap; c.onkeydown = function (e) { if (e.key === 'Enter' && e.target === c) onTap(); };
