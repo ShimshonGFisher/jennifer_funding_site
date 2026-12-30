@@ -321,6 +321,7 @@ body.typing .nav{display:none}
       if (r.test && !TEST) return;
       if (/not removed|stop|unsubscribe/i.test((r.status || '') + ' ' + (r.what_they_said || '')) && !/interested/i.test(r.what_they_said || '')) return;
       if (/Opt-out|Auto reply/i.test(r.status || '')) return;
+      if (/^\s*(please\s+)?(remove(?!\s+(the|your|any|all|that|those|this)\b)|take me off)/i.test(r.what_they_said || '') && !/interested/i.test(r.what_they_said || '')) return; // a reply that opens with "Remove" is someone asking to be taken off
       if (AUTO.test(r.what_they_said || '') && !/interested/i.test(r.what_they_said || '') && !AMT.test(r.what_they_said || '')) return; // an automatic note, not a person
       var rp = digits(r.phone), usPhone = isUS(r.phone) && /^\d{10}$/.test(rp), at = iso(r.at || r.date);
       var rKey = usPhone ? rp : 'n:' + (r.name || '').toLowerCase();
