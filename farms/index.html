@@ -405,7 +405,7 @@ if (WHATSAPP){
  set("wa-text", "WhatsApp: +1 (917) 682-5285");
 }
 document.getElementById("yr").textContent = new Date().getFullYear();
-const API = "https://goose-fund-flow.base44.app/functions/";
+const API = "https://goose-fund-flow.base44.app/functions/", OURS = "https://api.jenniferfunding.com/site/jennifer-funding/";
 const $ = id => document.getElementById(id);
 $("f").addEventListener("submit", async e => {
  e.preventDefault();
@@ -416,7 +416,7 @@ $("f").addEventListener("submit", async e => {
  if (!$("consent").checked){ m.textContent = "Please tick the box so we're allowed to contact you."; return; }
  btn.disabled = true; m.textContent = "Sending...";
  try {
-  const r = await fetch(API + "jenniferLead", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
+  const r = await fetch(OURS + "lead", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
    full_name:$("name").value, business_name:$("biz").value, phone:$("phone").value, email:$("email").value,
    industry:$("ind").value, monthly_sales:$("sales").value, amount_range:$("amt").value, channel:"form",
    source_domain:SRC, source_page:(key + (ADS ? " | " + ADS : "")).slice(0, 200), contact_consent:true, consent_text:$("consent-text").textContent, website:$("website").value })});
@@ -442,9 +442,8 @@ function showDocs(id, tok, who){
   if (!OK.test(file.name) && !/^image\//.test(file.type) && file.type !== "application/pdf"){ s.textContent = "PDF or photo only"; s.className = "bad"; return; }
   queue = queue.then(async () => {
    s.textContent = "Uploading...";
-   const fd = new FormData(); fd.append("lead_id", id); fd.append("doc_token", tok); fd.append("kind", zone.dataset.kind); fd.append("file", file);
    try {
-    const r = await fetch(API + "jenniferDocs", {method:"POST", body:fd});
+    const r = await fetch(OURS + "docs?t=" + encodeURIComponent(tok) + "&kind=" + zone.dataset.kind + "&name=" + encodeURIComponent(file.name), {method:"POST", headers:{"Content-Type":file.type || "application/octet-stream"}, body:file});
     const d = await r.json().catch(() => ({}));
     if (r.ok && d.ok){ s.textContent = "Received \u2713"; s.className = "ok"; }
     else { s.textContent = (d && d.error) || "Didn't go through. Try again."; s.className = "bad"; }

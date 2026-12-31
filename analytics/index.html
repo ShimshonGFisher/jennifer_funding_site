@@ -148,6 +148,13 @@ body.typing .nav{display:none}
 #err,#nerr{color:var(--red);min-height:1.4em;font-size:15px;margin-top:8px}
 .hidden{display:none!important}
 .foot{color:var(--ink2);font-size:13px;text-align:center;margin-top:22px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;animation:beat 2.4s ease-in-out infinite}.dot.off{background:var(--red);animation:none}
+@keyframes beat{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+.nt{padding:10px 0;border-top:1px solid var(--line)}.notes .nt:first-of-type{border-top:0}.nt.rowc{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px;cursor:pointer}
+.nx{font-size:16px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}.nt .when{margin-top:4px}
+.lastnote{font-size:14px;line-height:1.35;color:var(--ink);background:var(--accent-soft);border-radius:8px;padding:6px 9px;margin-top:6px;overflow-wrap:anywhere}
+.reply input[type=search]{display:block;width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:17px;background:var(--surface);margin-top:8px;color:var(--ink)}
+.look{background:var(--accent-soft);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:15px;margin:8px 0}
 </style>
 </head>
 <body>
@@ -183,12 +190,13 @@ body.typing .nav{display:none}
   <button data-tab="calls" class="on"><i><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span id="nb"></span></i><span>Calls</span></button>
   <button data-tab="interested"><i><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span id="nbi"></span></i><span>Interested</span></button>
   <button data-tab="past"><i><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></i><span>Past clients</span></button>
+  <button data-tab="notes"><i><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></i><span>Notes</span></button>
   <button data-tab="channels"><i><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg></i><span>Channels</span></button>
 </div></nav>
 
 <script>
 (function () {
-  var API = 'https://goose-fund-flow.base44.app/functions/jenniferDashboard';
+  var API = 'https://api.jenniferfunding.com/team/jennifer-funding'; // our own server
   var FB_INBOX = 'https://business.facebook.com/latest/inbox/messenger'; // the Jennifer Funding page's Messenger inbox
   var TEST = /[#&?]test\b/.test(location.hash + location.search); // our own test rows only show with #test
   var D = null, tab = 'calls', stack = [], skipPop = 0, openAsk = {}, ALL = [], LIST = [];
@@ -282,7 +290,18 @@ body.typing .nav{display:none}
     var em = String(p.email || '').toLowerCase();
     return (D.stops || []).some(function (x) { return x.why === why && ((p.phone && x.id === p.phone) || (em && x.id === em)); });
   }
+  // Our server sends one entry per person, with its own key, so nobody has to be matched by name or number here.
+  function ours() {
+    var last = lastCalls(), seen = {}, list = D.people.map(function (p) { var o = Object.assign({}, p, { realBiz: !!p.business, docs: (p.docs || []).map(function (d) { return Object.assign({}, d, { url: new URL(d.url, API).href }); }) }); if (o.phone) seen[o.phone] = 1; return o; });
+    (D.calls || []).forEach(function (c) { // just added by hand, and not back from the server yet
+      var m = /^m:(\d{10})$/.exec(c.person_key); if (!m || seen[m[1]]) return; seen[m[1]] = 1;
+      list.push({ key: c.person_key, name: c.name, business: '', phone: m[1], email: '', from: 'You added', when: iso(c.at), said: '', saidAt: '', notes: [], docs: [], amount: '', lstatus: '', paused: false, hot: '', callAt: '', autoAt: '', youAt: '' });
+    });
+    list.forEach(function (p) { p.call = last[p.key] || null; if (PAUSED[p.key] != null) p.paused = PAUSED[p.key]; });
+    return list;
+  }
   function people() {
+    if (D.people) return ours();
     var map = {}, list = [], byEmail = {}, moved = [];
     function put(key, p) {
       var em = String(p.email || '').toLowerCase();
@@ -366,7 +385,7 @@ body.typing .nav{display:none}
       if (c.last_advance) notes.push('Took a ' + c.last_advance + ' advance' + (c.advance_date ? ' in ' + c.advance_date : ''));
       if (c.state) notes.push(c.state + (c.time_zone ? ' (' + c.time_zone.replace(/^.*\//, '').replace('_', ' ') + ' time)' : ''));
       if (c.other_phones) notes.push('Other numbers: ' + c.other_phones);
-      return { key: d, name: c.owner || c.business, business: c.owner ? c.business : '', phone: d, from: 'Past client', when: '', day: c.day, n: c.n, notes: notes, docs: [], call: last[d] || null, isList: true, tz: c.time_zone || '', paused: PAUSED[d] != null ? PAUSED[d] : isStopped({ phone: d }, 'replied') };
+      return { key: c.key || d, name: c.owner || c.business, business: c.owner ? c.business : '', phone: d, from: 'Past client', when: '', day: c.day, n: c.n, notes: notes, docs: [], call: last[c.key || d] || null, isList: true, tz: c.time_zone || '', paused: PAUSED[d] != null ? PAUSED[d] : isStopped({ phone: d }, 'replied') };
     }).sort(function (a, b) { return String(a.day).localeCompare(String(b.day)) || (a.n - b.n); });
   }
   // Where a past client stands in the calling: new, waiting (tried, no answer), talking, out.
@@ -389,9 +408,9 @@ body.typing .nav{display:none}
   }
   var LABEL = { replied: 'Replied', amount: 'Asked for an amount', docs: 'Documents in', review: 'Under review', signed: 'Signed', out: 'Not going ahead' };
   function tried(p) { var o = p.call && p.call.outcome; return o === 'no_answer' || o === 'left_message'; }
-  function lastReply(p) { var t = ''; (D.calls || []).forEach(function (c) { if (c.person_key === p.key && c.auto_text === 'manual reply' && String(c.at) > t) t = String(c.at); }); return t; }
-  function needsAnswer(p) { return !!p.said && String(p.saidAt) > lastReply(p); }
-  function find(key) { return ALL.concat(LIST).filter(function (p) { return p.key === key; })[0]; }
+  function lastReply(p) { var t = p.youAt || ''; (D.calls || []).forEach(function (c) { if (c.person_key === p.key && c.auto_text === 'manual reply' && String(c.at) > t) t = String(c.at); }); return t; }
+  function needsAnswer(p) { if (D.people) return !!p.needs && !(lastReply(p) > String(p.saidAt)); return !!p.said && String(p.saidAt) > lastReply(p); }
+  function find(key) { return ALL.concat(LIST).filter(function (p) { return p.key === key; })[0] || EXTRA[key]; }
   function interested() {
     return ALL.concat(LIST.filter(function (p) { return stateOf(p) === 'talking' || (p.call && p.call.outcome === 'archived'); }));
   }
@@ -428,19 +447,102 @@ body.typing .nav{display:none}
     return b;
   }
   function save(p, outcome, note) {
-    D.calls = (D.calls || []).concat([{ person_key: p.key, name: p.name, outcome: outcome, at: new Date().toISOString(), note: note || '' }]);
+    D.calls = (D.calls || []).concat([{ person_key: p.key, name: p.name, outcome: outcome, at: new Date().toISOString(), note: note || '', by: 'You' }]);
     var st = { under_review: 'in_underwriting', signed: 'funded', talked_interested: 'contacted' }[outcome];
     if (st) (D.leads || []).forEach(function (l) { if ((p.phone && digits(l.phone) === p.phone) || (p.email && emailOf(l).toLowerCase() === p.email.toLowerCase())) { if (st !== 'contacted' || /funded|in_underwriting|declined/.test(l.status || '')) l.status = st; } });
-    var said = { no_answer: 'Saved: no answer.', left_message: 'Saved: you left a message.', under_review: p.name + ' is now under review.', signed: p.name + ' is signed.', talked_not_interested: p.name + ' is marked not going ahead.', archived: p.name + ' is off the list.', not_real: p.name + ' is off the list.', talked_interested: p.docs && p.docs.length ? p.name + ' is back on your Calls page.' : p.name + ' is on your Interested page.', note: 'Note saved.' }[outcome] || 'Saved.';
+    if (D.people) D.people.forEach(function (x) {
+      if (x.key !== p.key || outcome === 'note') return;
+      if (st) x.lstatus = st;
+      if (/^(talked_not_interested|archived|not_real)$/.test(outcome)) x.lstatus = 'declined';
+      if (outcome !== 'no_answer' && outcome !== 'left_message') { x.hot = ''; x.needs = false; }
+    });
+    var said = { spoke: 'Saved. The next message waits, and it knows that you spoke.', no_answer: 'Saved: no answer.', left_message: 'Saved: you left a message.', under_review: p.name + ' is now under review.', signed: p.name + ' is signed.', talked_not_interested: p.name + ' is marked not going ahead.', archived: p.name + ' is off the list.', not_real: p.name + ' is off the list.', talked_interested: p.docs && p.docs.length ? p.name + ' is back on your Calls page.' : p.name + ' is on your Interested page.', note: 'Note saved.' }[outcome] || 'Saved.';
     if (outcome !== 'note' && stack.length) back(); else render();
     alertBar(said, true);
     post({ token: getTok(), action: 'log_call', person_key: p.key, name: p.name, email: p.email || '', outcome: outcome, note: note || '' })
       .then(function (x) {
         if (!x.j || !x.j.ok) throw 0;
         var t = x.j.saved && x.j.saved.auto_text;
+        if (/^m:/.test(p.key)) load({ token: getTok() }); // now the server knows them too
         if (t) { D.calls[D.calls.length - 1].auto_text = t; if (t === 'sent') alertBar(said + ' We texted ' + (firstOf(p.name) || 'them') + ' that you tried to call.', true); }
       })
       .catch(function () { alertBar('That did not save. Check your signal and tap again.'); });
+  }
+
+
+  // ---------- live: the server answers the moment something changes ----------
+  var LIVE = { run: 0, stale: false, ctl: null };
+  function writing() { var a = document.activeElement; return !!a && (a.tagName === 'TEXTAREA' || a.id === 'nfind'); }
+  function liveFoot(ok) {
+    var f = $('foot'); f.style.color = ok ? '' : 'var(--red)';
+    f.replaceChildren(el('span', 'dot' + (ok ? '' : ' off')), document.createTextNode(ok ? 'Live · ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : 'No connection. Trying again…'));
+  }
+  // New things go on the page without a jump. While somebody writes, only the conversation above the box moves.
+  function paint() {
+    var top = stack[stack.length - 1], chat = top && top.view === 'chat', y = window.scrollY, low = window.innerHeight + y > document.body.scrollHeight - 80;
+    if (writing()) {
+      LIVE.stale = true; ALL = people(); LIST = listPeople(ALL);
+      var p = chat && find(top.key), old = document.querySelector('.chat'); if (p && old && TH[p.key] && !TH[p.key].loading) old.replaceWith(chatBox(p, TH[p.key], firstOf(p.name) || 'them'));
+      return;
+    }
+    LIVE.stale = false; render(); window.scrollTo(0, chat && low ? document.body.scrollHeight : y);
+  }
+  function out401() { stopLive(); forget(); show(false); $('err').textContent = 'Please sign in again.'; }
+  function refresh() {
+    var t = getTok(); if (!t || !D) return Promise.resolve();
+    return post({ token: t }).then(function (x) {
+      if (x.status === 401) return out401();
+      if (!x.j || !x.j.ok) throw 0;
+      D = x.j; PAUSED = {};
+      var top = stack[stack.length - 1], key = top && top.view === 'chat' ? top.key : '', p = key && find(key);
+      Object.keys(TH).forEach(function (k) { if (k !== key && !(TH[k] && TH[k].loading)) TH[k] = null; });
+      if (!p) return;
+      return post({ token: t, action: 'thread', person_key: key }).then(function (y) { if (y.j && y.j.ok) TH[key] = y.j; });
+    }).then(function () { if (getTok()) { paint(); liveFoot(true); } });
+  }
+  function stopLive() { LIVE.run++; if (LIVE.ctl) LIVE.ctl.abort(); LIVE.ctl = null; }
+  function startLive() {
+    stopLive(); var my = LIVE.run, miss = 0;
+    (function next() {
+      var t = getTok(); if (my !== LIVE.run || !t || !D || D.stamp == null || document.hidden) return;
+      var ctl = LIVE.ctl = new AbortController(), late = setTimeout(function () { ctl.abort(); }, 40000), wait = 600;
+      fetch(API, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: t, action: 'wait', stamp: D.stamp }) })
+        .then(function (r) { if (my !== LIVE.run) return; if (r.status === 401) return out401(); if (!r.ok) throw 0; return r.json(); })
+        .then(function (j) { if (my !== LIVE.run || !j) return; if (miss) liveFoot(true); miss = 0; if (j.changed) return refresh(); })
+        .catch(function () { if (my !== LIVE.run) return; miss++; if (miss > 1) liveFoot(false); wait = Math.min(30, 2 * miss) * 1000; })
+        .then(function () { clearTimeout(late); if (my === LIVE.run) setTimeout(next, wait); });
+    })();
+  }
+
+  // ---------- notes: what was noted about somebody, by whom, and when ----------
+  function noteWhen(at) { var d = toDate(at); if (!d) return ''; return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); }
+  function noteEl(n, who) { var b = el('div', 'nt'); return add(b, who ? el('div', 'name', who) : null, el('div', 'nx', n.note), el('div', 'when', [n.by || '', noteWhen(n.at)].filter(Boolean).join(' · '))); }
+  var allNotes = {}, find1 = '', notesShown = 40, EXTRA = {};
+  function notesCard(p) {
+    var ns = notesOf(p.key).reverse(); if (!ns.length) return null;
+    var c = el('div', 'card notes'); add(c, el('p', 'asktitle', 'Notes (' + ns.length + ')'));
+    ns.slice(0, allNotes[p.key] ? 999 : 3).forEach(function (n) { add(c, noteEl(n)); });
+    if (ns.length > 3 && !allNotes[p.key]) add(c, btn('ghost wide', 'Show all ' + ns.length, function () { allNotes[p.key] = true; render(); }));
+    return c;
+  }
+  function pageNotes(v) {
+    var all = (D.calls || []).filter(function (c) { return c.note; }).sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
+    head(v, 'Notes', all.length, 'Everything that was noted, the newest first. Tap a note to open the person.');
+    var box = el('div', 'reply'), i = el('input'), list = el('div'); i.id = 'nfind'; i.type = 'search'; i.placeholder = 'Find a name or a word'; i.value = find1; i.setAttribute('aria-label', 'Find a note');
+    i.oninput = function () { find1 = i.value; notesShown = 40; draw(); }; add(v, add(box, i), list); draw();
+    function draw() {
+      var q = find1.trim().toLowerCase(), day = '', hits = all.filter(function (n) { var p = find(n.person_key); return !q || (n.note + ' ' + n.name + ' ' + (p ? p.business : '')).toLowerCase().indexOf(q) > -1; });
+      list.replaceChildren(); if (!hits.length) add(list, el('div', 'empty', q ? 'No note has that word.' : 'No notes yet.'));
+      hits.slice(0, notesShown).forEach(function (n) {
+        var d = toDate(n.at), label = d ? d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '', p = find(n.person_key);
+        if (label !== day) { day = label; add(list, el('div', 'sec', day)); }
+        var c = noteEl(n, (p ? p.name + (p.business ? ', ' + p.business : '') : n.name) || 'No name'); c.classList.add('rowc'); c.setAttribute('role', 'button'); c.tabIndex = 0;
+        c.onclick = function () { if (!p) EXTRA[n.person_key] = { key: n.person_key, name: n.name || 'No name', business: '', phone: '', email: '', from: '', when: '', said: '', saidAt: '', notes: [], docs: [], amount: '', lstatus: '', paused: false, hot: '', callAt: '', autoAt: '', youAt: '', tz: '', call: null }; go({ key: n.person_key, view: 'chat' }); };
+        c.onkeydown = function (e) { if (e.key === 'Enter') c.onclick(); };
+        add(list, c);
+      });
+      if (hits.length > notesShown) add(list, btn('ghost wide', 'Show more', function () { notesShown += 40; draw(); }));
+    }
   }
 
   // ---------- small pieces ----------
@@ -449,6 +551,7 @@ body.typing .nav{display:none}
     if (line) line = String(line).replace(/^Other numbers: [^.]*\.\s*(?=\S)/, ''); // in a list, lead with the past advance; the person's page shows the other numbers
     add(c, el('div', 'name', p.name), p.business ? el('div', 'biz', p.business) : null, line ? el('div', 'said', line) : null);
     var t = el('div'); add(t, el('span', 'tag' + (hot ? ' hot' : ''), tag)); add(c, t, add(el('span', 'chev'), ico('right', 20)));
+    var ln = p.key ? notesOf(p.key).pop() : null; if (ln) add(c, el('div', 'lastnote', (ln.by ? ln.by + ', ' : '') + ago(ln.at) + ': ' + (ln.note.length > 140 ? ln.note.slice(0, 140) + '…' : ln.note)));
     c.onclick = onTap; c.onkeydown = function (e) { if (e.key === 'Enter' && e.target === c) onTap(); };
     return c;
   }
@@ -477,11 +580,11 @@ body.typing .nav{display:none}
   }
   var noteDraft = {};
   function notesBox(c, p, offList) {
-    var ns = notesOf(p.key), box = el('div', 'ask'); add(box, el('p', null, 'Notes'));
-    ns.forEach(function (n) { add(box, el('div', 'biz', String(n.at).slice(5, 10).replace('-', '/') + ': ' + n.note)); });
-    var ta = el('textarea'); ta.placeholder = 'Add a note (for example: call after 4)'; ta.value = noteDraft[p.key] || ''; ta.rows = 2;
+    var box = el('div', 'ask'); add(box, el('p', null, 'Add a note'));
+    var ta = el('textarea'); ta.placeholder = D.people ? 'What did you talk about? The next message will know it.' : 'Add a note (for example: call after 4)'; ta.value = noteDraft[p.key] || ''; ta.rows = 2;
     ta.oninput = function () { noteDraft[p.key] = ta.value; };
     var w = el('div', 'reply'); add(w, ta, btn('light wide', 'Save note', function () { var t = ta.value.trim(); if (!t) { ta.focus(); return; } noteDraft[p.key] = ''; save(p, 'note', t); }));
+    if (D.people && !offList) w.appendChild(btn('light wide', 'I spoke to them', function () { var t = ta.value.trim(); noteDraft[p.key] = ''; save(p, 'spoke', t); }));
     if (offList) w.appendChild(btn('ghost wide', 'Take off the list', function () { var t = (noteDraft[p.key] || '').trim(); noteDraft[p.key] = ''; save(p, 'archived', t); }));
     add(box, w); add(c, box);
   }
@@ -509,6 +612,7 @@ body.typing .nav{display:none}
       add(tip, el('p', 'asktitle', 'What to say'), el('div', 'biz', '"Hi, this is Jonathan from Jennifer Funding in Brooklyn, a family business. Could your business use more working capital? We charge $0 broker, origination and underwriting fees."'), el('div', 'biz', 'Never promise approval or a rate.'));
       add(v, tip);
     }
+    add(v, notesCard(p));
     var q = el('div', 'card');
     if (openAsk[p.key] === 'spoke') {
       if (past) add(q, ask('Are they interested?', [['Yes', function () { save(p, 'talked_interested'); }], ['No', function () { save(p, 'talked_not_interested'); }], ['Not a real business', function () { save(p, 'not_real'); }]]));
@@ -531,9 +635,9 @@ body.typing .nav{display:none}
   // ---------- one person: the whole conversation, and a box to answer ----------
   function loadThread(p) {
     if (TH[p.key]) return;
-    if (!p.email && !p.phone) { TH[p.key] = { ok: true, msgs: [] }; return; }
+    if (!p.email && !p.phone && !D.people) { TH[p.key] = { ok: true, msgs: [] }; return; }
     TH[p.key] = { loading: true };
-    post({ token: getTok(), action: 'thread', email: p.email || '', phone: p.phone || '', name: p.name }).then(function (x) {
+    post({ token: getTok(), action: 'thread', person_key: p.key, email: p.email || '', phone: p.phone || '', name: p.name }).then(function (x) {
       TH[p.key] = x.j && x.j.ok ? x.j : { failed: true };
     }).catch(function () { TH[p.key] = { failed: true }; }).then(function () {
       var top = stack[stack.length - 1];
@@ -544,6 +648,13 @@ body.typing .nav{display:none}
     loadThread(p);
     var th = TH[p.key], first = firstOf(p.name) || 'them';
     add(v, backBtn(), el('h1', null, p.name), p.business ? el('p', 'lede', p.business) : null);
+    add(v, notesCard(p));
+    var box = chatBox(p, th, first);
+    add(v, box);
+    if (!th.loading && !th.failed) add(v, replyBox(p, th, first));
+    chatMore(v, p, first);
+  }
+  function chatBox(p, th, first) {
     var box = el('div', 'chat');
     if (th.loading) add(box, el('div', 'empty', 'Getting the messages…'));
     else if (th.failed) add(box, el('div', 'empty', 'Could not get the messages.'), btn('ghost wide', 'Try again', function () { TH[p.key] = null; render(); }));
@@ -562,11 +673,12 @@ body.typing .nav{display:none}
       msgs.forEach(function (m) {
         var mine = m.dir !== 'in';
         add(box, el('div', 'msg ' + (mine ? 'us' : 'them'), m.text),
-          el('div', 'when' + (mine ? ' right' : ''), [mine ? 'We wrote' : first + ' wrote', m.ch === 'email' ? 'by email' : m.ch === 'text' ? 'by text' : '', clock(m.at)].filter(Boolean).join(' · ')));
+          el('div', 'when' + (mine ? ' right' : ''), [mine ? (m.auto ? 'The assistant wrote' : 'We wrote') : first + ' wrote', ({ email: 'by email', text: 'by text', form: 'in the form', whatsapp: 'on WhatsApp' })[m.ch] || '', clock(m.at)].filter(Boolean).join(' · ')));
       });
     }
-    add(v, box);
-    if (!th.loading && !th.failed) add(v, replyBox(p, th, first));
+    return box;
+  }
+  function chatMore(v, p, first) {
     // everything else stays out of the way
     var mb = el('div', 'card');
     if (!more[p.key]) add(mb, btn('ghost wide', 'More', function () { more[p.key] = true; render(); }));
@@ -606,7 +718,7 @@ body.typing .nav{display:none}
     }
     var ta = el('textarea'); ta.placeholder = 'Write your answer here'; ta.value = draft[p.key] || ''; ta.setAttribute('aria-label', 'Your answer to ' + p.name);
     ta.oninput = function () { draft[p.key] = ta.value; };
-    var ending = ch === 'email' ? 'Much blessings,\n' + th.sender : 'Much blessings, Jonathan';
+    var ending = th.endings && th.endings[ch] ? th.endings[ch] : ch === 'email' ? 'Much blessings,\n' + th.sender : 'Much blessings, Jonathan';
     var note = el('div', 'note', sendNote[p.key] || ''); if (sendNote[p.key]) note.style.color = 'var(--accent)';
     var send = btn('teal wide bigbtn', ch === 'email' ? 'Send email' : 'Send text', function () {
       var msg = ta.value.trim();
@@ -617,14 +729,14 @@ body.typing .nav{display:none}
         var now = new Date().toISOString();
         (th.msgs = th.msgs || []).push({ dir: 'out', ch: ch, at: now, text: x.j.sent_text || msg });
         D.calls = (D.calls || []).concat([{ person_key: p.key, name: p.name, outcome: 'note', at: now, note: 'You replied by ' + ch + ': "' + msg + '"', auto_text: 'manual reply' }]);
-        draft[p.key] = ''; PAUSED[p.key] = true;
-        sendNote[p.key] = 'Sent. The automatic messages to ' + first + ' have stopped, so it is just you now.' + (x.j.direct ? ' If ' + first + ' writes back by email, it will not show on this page yet.' : '');
+        draft[p.key] = ''; if (!D.people) PAUSED[p.key] = true;
+        sendNote[p.key] = D.people ? 'Sent. The assistant waits now. It writes again only if ' + first + ' stays quiet.' : 'Sent. The automatic messages to ' + first + ' have stopped, so it is just you now.' + (x.j.direct ? ' If ' + first + ' writes back by email, it will not show on this page yet.' : '');
         render(); window.scrollTo(0, document.body.scrollHeight);
       }).catch(function (e) {
         note.style.color = 'var(--red)';
         note.textContent = e === 'hours' ? 'It is night where ' + first + ' is. Texts only go between 9 AM and 8 PM their time. Try again later.'
           : e === 'opted out' ? first + ' asked us to stop, so this was not sent.'
-          : e === 'signed out' ? 'Please lock and sign in again, then send.' : 'It did not send. Check your signal and tap Send again.';
+          : e === 'signed out' ? 'Please lock and sign in again, then send.' : D.people && typeof e === 'string' && e !== 'failed' ? e : 'It did not send. Check your signal and tap Send again.';
         send.disabled = false; send.textContent = ch === 'email' ? 'Send email' : 'Send text';
       });
     });
@@ -633,7 +745,7 @@ body.typing .nav{display:none}
   }
   function resume(p) {
     PAUSED[p.key] = false; sendNote[p.key] = ''; render();
-    post({ token: getTok(), action: 'resume', email: p.email || '', phone: p.phone || '' }).then(function (x) { if (!x.j || !x.j.ok) throw 0; alertBar('Automatic messages are back on for ' + p.name + '.', true); })
+    post({ token: getTok(), action: 'resume', person_key: p.key, email: p.email || '', phone: p.phone || '' }).then(function (x) { if (!x.j || !x.j.ok) throw 0; alertBar('Automatic messages are back on for ' + p.name + '.', true); })
       .catch(function () { PAUSED[p.key] = true; render(); alertBar('That did not save. Check your signal and tap again.'); });
   }
 
@@ -660,12 +772,23 @@ body.typing .nav{display:none}
 
   // ---------- the four pages ----------
   function head(v, title, n, words) { add(v, el('h1', null, title), el('div', 'big', String(n)), el('p', 'lede', words)); }
+  function awayBox() {
+    var c = el('div', 'card'), b = btn(D.away ? 'teal wide' : 'ghost wide', D.away ? 'I am back' : 'I am away', function () {
+      b.disabled = true;
+      post({ token: getTok(), action: 'away', on: !D.away }).then(function (x) { if (!x.j || !x.j.ok) throw 0; D.away = x.j.away; render(); }).catch(function () { b.disabled = false; alertBar('That did not save. Check your signal and tap again.'); });
+    });
+    return add(c, el('p', 'asktitle', D.away ? 'Your phone does not ring' : 'Your phone rings when somebody asks to talk'), el('div', 'biz', D.away ? 'The assistant takes every call and finds a time for you.' : 'Press 1 to take the call. On Shabbos and Yom Tov it never rings.'), b);
+  }
   function pageCalls(v) {
     var every = ALL.concat(LIST), docs = every.filter(function (p) { return stage(p) === 'docs'; });
     var now = docs.filter(function (p) { return !tried(p); }), wait = docs.filter(tried);
     var review = every.filter(function (p) { return stage(p) === 'review'; }), signed = every.filter(function (p) { return stage(p) === 'signed'; });
-    head(v, 'People to call', docs.length, docs.length === 1 ? 'person sent documents and is waiting for your call' : 'people sent documents and are waiting for your call');
-    if (!docs.length) add(v, el('div', 'empty', 'Nobody is waiting. People show up here as soon as they send their documents.'));
+    var first = every.filter(function (p) { var s = stage(p); return p.hot && s !== 'docs' && s !== 'review' && s !== 'signed' && s !== 'out'; }).sort(function (a, b) { return (a.callAt ? 0 : 1) - (b.callAt ? 0 : 1) || String(a.callAt || b.hot).localeCompare(String(b.callAt || a.hot)); });
+    if (D.people) head(v, 'People to call', docs.length + first.length, docs.length + first.length === 1 ? 'person is waiting for your call' : 'people are waiting for your call');
+    else head(v, 'People to call', docs.length, docs.length === 1 ? 'person sent documents and is waiting for your call' : 'people sent documents and are waiting for your call');
+    if (D.away != null) add(v, awayBox());
+    if (first.length) { add(v, el('div', 'sec', 'Call these first (' + first.length + ')')); rows(v, first, function (p) { return card(p, p.callAt ? 'You call them ' + clock(p.callAt) : tried(p) ? 'No answer yet · you tried ' + ago(p.call.at) : 'Call first · ' + ago(p.hot), !tried(p), p.notes[0] || p.said, function () { go({ key: p.key, view: 'card' }); }); }); if (docs.length) add(v, el('div', 'sec', 'Sent documents (' + docs.length + ')')); }
+    if (!docs.length && !first.length) add(v, el('div', 'empty', 'Nobody is waiting. People show up here as soon as they send their documents.'));
     var open = function (p) { return function () { go({ key: p.key, view: 'card' }); }; };
     var docLine = function (p) { var last = p.docs.map(function (d) { return String(d.at || ''); }).sort().pop(); return 'Sent ' + p.docs.length + (p.docs.length === 1 ? ' document' : ' documents') + (last && ago(last) ? ' · ' + ago(last) : ''); };
     var withSign = function (c, p) { c.classList.add('hasbtn'); return add(c, signBtn(p)); };
@@ -684,7 +807,7 @@ body.typing .nav{display:none}
     if (!going.length) add(v, el('div', 'empty', 'Nobody yet. People show up here as soon as they write back.'));
     rows(v, going, function (p) {
       var n = needsAnswer(p), lr = lastReply(p);
-      var tag = n ? 'Waiting for you' + (ago(p.saidAt) ? ' · ' + ago(p.saidAt) : '') : lr ? 'You answered ' + ago(lr) : p.isList || p.from === 'You added' ? 'Interested on the phone' : LABEL[stage(p)];
+      var tag = !n && D.people && p.autoAt && p.autoAt > lr ? 'The assistant wrote ' + ago(p.autoAt) : n ? 'Waiting for you' + (ago(p.saidAt) ? ' · ' + ago(p.saidAt) : '') : lr ? 'You answered ' + ago(lr) : p.isList || p.from === 'You added' ? 'Interested on the phone' : LABEL[stage(p)];
       var c = card(p, tag, n, p.said || p.notes[0], function () { go({ key: p.key, view: 'chat' }); });
       var x = add(el('button', 'xout'), ico('x', 20)); x.setAttribute('aria-label', 'Not going ahead'); x.title = 'Not going ahead';
       x.onclick = function (e) { e.stopPropagation(); save(p, 'talked_not_interested'); };
@@ -764,7 +887,8 @@ body.typing .nav{display:none}
       });
     }
     if (which === 'sms') {
-      add(v, el('h1', null, 'Texts'), el('p', 'lede', 'People who texted back.'));
+      add(v, el('h1', null, 'Texts'), el('p', 'lede', 'Today, and everybody who texted back.'));
+      if (D.text_day) { var td = el('div', 'stats'); [['Sent today', D.text_day.sent], ['Arrived', D.text_day.arrived], ['Wrote back', D.text_day.answered]].forEach(function (x) { var s = el('div', 'stat'); add(s, el('b', null, x[1].toLocaleString('en-US')), el('span', null, x[0])); td.appendChild(s); }); add(v, td); }
       var th = smsThreads();
       if (!th.length) add(v, el('div', 'empty', 'No text replies yet.'));
       th.forEach(function (t) {
@@ -801,7 +925,7 @@ body.typing .nav{display:none}
   function render() {
     var v = $('view'); v.replaceChildren();
     ALL = people(); LIST = listPeople(ALL);
-    var nCall = ALL.concat(LIST).filter(function (p) { return stage(p) === 'docs'; }).length;
+    var nCall = ALL.concat(LIST).filter(function (p) { var s = stage(p); return s === 'docs' || (p.hot && (s === 'replied' || s === 'amount')); }).length;
     var nAns = interested().filter(function (p) { var s = stage(p); return (s === 'replied' || s === 'amount') && needsAnswer(p); }).length;
     [['nb', nCall], ['nbi', nAns]].forEach(function (x) { var b = $(x[0]); b.replaceChildren(); if (x[1]) b.appendChild(el('span', 'badge', String(x[1]))); });
     document.querySelectorAll('.nav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); });
@@ -816,6 +940,7 @@ body.typing .nav{display:none}
     if (tab === 'calls') pageCalls(v);
     if (tab === 'interested') pageInterested(v);
     if (tab === 'past') pagePast(v);
+    if (tab === 'notes') pageNotes(v);
     if (tab === 'channels') pageChannels(v);
   }
 
@@ -828,8 +953,8 @@ body.typing .nav{display:none}
         if (x.status === 401) { forget(); $('err').textContent = cred.token ? 'Please sign in again.' : 'That password did not work.'; show(false); return; }
         if (!x.j.ok) throw 0;
         if (x.j.token) setTok(x.j.token, keep);
-        D = x.j; show(true); render();
-        $('foot').style.color = ''; $('foot').textContent = 'Updated ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        D = x.j; show(true); render(); startLive();
+        liveFoot(true);
       })
       .catch(function () { $('err').textContent = 'Could not open right now. Try again in a minute.'; })
       .then(function () { $('go').disabled = false; $('go').textContent = 'Open'; });
@@ -839,7 +964,7 @@ body.typing .nav{display:none}
   function eye(btn, input) { btn.addEventListener('click', function () { var on = input.type === 'password'; input.type = on ? 'text' : 'password'; btn.textContent = on ? 'Hide' : 'Show'; btn.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); }); }
   eye($('eye'), $('pw')); eye($('neye'), $('npw'));
   $('gate').addEventListener('submit', function (e) { e.preventDefault(); load({ password: $('pw').value }); });
-  $('lock').addEventListener('click', function () { forget(); $('pw').value = ''; stack = []; show(false); });
+  $('lock').addEventListener('click', function () { var t = getTok(); if (t) post({ token: t, action: 'lock' }).catch(function () {}); forget(); $('pw').value = ''; stack = []; stopLive(); show(false); });
   $('forgot').addEventListener('click', function () {
     $('forgot').disabled = true;
     post({ action: 'forgot' }).then(function (x) {
@@ -863,9 +988,10 @@ body.typing .nav{display:none}
   document.querySelectorAll('.nav button').forEach(function (b) { b.addEventListener('click', function () { tab = b.getAttribute('data-tab'); stack = []; openAsk = {}; render(); window.scrollTo(0, 0); }); });
   // While he types, the bottom bar gets out of the way of the iPhone keyboard.
   document.addEventListener('focusin', function (e) { if (e.target && e.target.tagName === 'TEXTAREA') document.body.classList.add('typing'); });
-  document.addEventListener('focusout', function () { setTimeout(function () { var a = document.activeElement; if (!a || a.tagName !== 'TEXTAREA') document.body.classList.remove('typing'); }, 150); });
+  document.addEventListener('focusout', function () { setTimeout(function () { var a = document.activeElement; if (!a || a.tagName !== 'TEXTAREA') document.body.classList.remove('typing'); if (LIVE.stale && !writing()) paint(); }, 400); });
   // Coming back to the page: fresh numbers, unless he is in the middle of writing.
-  document.addEventListener('visibilitychange', function () { var t = getTok(), a = document.activeElement; if (!document.hidden && t && D && !(a && a.tagName === 'TEXTAREA')) load({ token: t }); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) return stopLive(); if (getTok() && D) refresh().catch(function () { liveFoot(false); }).then(startLive); });
+  window.addEventListener('online', function () { if (getTok() && D) startLive(); });
   var saved = getTok(); if (saved && !rt) load({ token: saved });
 })();
 </script>
