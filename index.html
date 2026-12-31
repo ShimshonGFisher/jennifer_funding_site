@@ -478,7 +478,7 @@ async function send(text){
  bubble(text, "u"); hist.push({role:"user", content:text});
  const typing = bubble("Typing...", "t");
  try {
-  const r = await fetch(API + "jenniferChat", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({messages:hist.slice(-24), industry:key, source_domain:SRC, already_saved:saved})});
+  const r = await fetch(OURS + "chat", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({messages:hist.slice(-24), industry:key, source_domain:SRC, already_saved:saved})});
   const d = await r.json();
   typing.remove(); bubble(d.reply, "a"); hist.push({role:"assistant", content:d.reply}); if (d.saved) saved = true;
  } catch(err){ typing.remove(); bubble("Sorry, I lost my connection. You can WhatsApp a real person at +1 (917) 682-5285.", "a"); }

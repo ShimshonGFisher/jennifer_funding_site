@@ -332,7 +332,7 @@ input.bad,select.bad{border-color:#A33A2A;background:#FFF6F4}
 </div></footer>
 <script>
 (() => {
-const API = "https://goose-fund-flow.base44.app/functions/jenniferApplication";
+const API = "https://goose-fund-flow.base44.app/functions/jenniferApplication", OURS = "https://api.jenniferfunding.com/site/jennifer-funding/";
 const $ = id => document.getElementById(id);
 const STATES = [["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],["CA","California"],["CO","Colorado"],["CT","Connecticut"],["DE","Delaware"],["DC","District of Columbia"],["FL","Florida"],["GA","Georgia"],["HI","Hawaii"],["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],["IA","Iowa"],["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],["MD","Maryland"],["MA","Massachusetts"],["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],["MO","Missouri"],["MT","Montana"],["NE","Nebraska"],["NV","Nevada"],["NH","New Hampshire"],["NJ","New Jersey"],["NM","New Mexico"],["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],["OH","Ohio"],["OK","Oklahoma"],["OR","Oregon"],["PA","Pennsylvania"],["PR","Puerto Rico"],["RI","Rhode Island"],["SC","South Carolina"],["SD","South Dakota"],["TN","Tennessee"],["TX","Texas"],["UT","Utah"],["VT","Vermont"],["VA","Virginia"],["WA","Washington"],["WV","West Virginia"],["WI","Wisconsin"],["WY","Wyoming"]];
 for (const sel of document.querySelectorAll("select.states")){
@@ -461,7 +461,7 @@ async function submit(){
   source_page: "full-application" + (ref ? " | ref: " + ref : "") + (leadId ? " | from emailed link" : ""), lead_id: leadId, lead_token: leadToken, website: $("website").value };
  let d = {};
  try {
-  const r = await fetch(API, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const r = await fetch(OURS + "application", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
   d = await r.json().catch(() => ({}));
   if (!r.ok || !d.ok){ say((d && d.error) || "Something went wrong. Please try again or WhatsApp us at +1 (917) 682-5285."); next.disabled = false; back.disabled = false; return; }
  } catch(err){ say("Something went wrong. Please check your connection and try again."); next.disabled = false; back.disabled = false; return; }
@@ -477,12 +477,10 @@ async function submit(){
  for (const f of files){
   const li = document.createElement("li"), n = document.createElement("span"), s = document.createElement("span");
   n.textContent = f.name; s.textContent = "Uploading..."; li.append(n, s); ul.append(li);
-  const fd = new FormData(); fd.append("app_id", d.id); fd.append("upload_token", d.upload_token); fd.append("file", f);
-  try { const r = await fetch(API, {method: "POST", body: fd}); const x = await r.json().catch(() => ({}));
+  try { const r = await fetch(OURS + "docs?t=" + encodeURIComponent(d.upload_token) + "&kind=bank_statement&name=" + encodeURIComponent(f.name), {method: "POST", headers: {"Content-Type": f.type || "application/octet-stream"}, body: f}); const x = await r.json().catch(() => ({}));
    if (r.ok && x.ok){ s.textContent = "Received ✓"; s.className = "ok"; okCount++; } else { s.textContent = (x && x.error) || "Didn't go through"; s.className = "bad"; }
   } catch(err){ s.textContent = "Didn't go through"; s.className = "bad"; }
  }
- try { await fetch(API, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({action: "finish", app_id: d.id, upload_token: d.upload_token})}); } catch(err){}
  $("done-text").textContent = okCount === files.length ? "We have your statements too. Our team will review everything and reach out soon, usually the same day." : "Some files didn't go through. Please WhatsApp them to us at +1 (917) 682-5285 and we'll add them to your application.";
 }
 })();
