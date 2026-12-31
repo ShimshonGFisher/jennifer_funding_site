@@ -57,7 +57,7 @@ footer{margin-top:26px;font-size:14px;color:var(--soft)}
  <footer>Your files are stored privately and only our team can open them.<br>Jennifer Funding, 829 Empire Blvd, Brooklyn, NY 11213</footer>
 </main>
 <script>
-const API = "https://goose-fund-flow.base44.app/functions/", OURS = "https://api.jenniferfunding.com/site/jennifer-funding/";
+const OURS = "https://api.jenniferfunding.com/site/jennifer-funding/";
 const q = new URLSearchParams(location.search), id = q.get("l") || "", tok = q.get("t") || "";
 const $ = (x) => document.getElementById(x);
 if (!id || !tok){ $("ok").style.display = "none"; $("err").classList.add("show"); }
@@ -70,10 +70,8 @@ function add(file){
  if (!OK.test(file.name) && !/^image\//.test(file.type) && file.type !== "application/pdf"){ s.textContent = "PDF or photo only"; s.className = "bad"; return; }
  queue = queue.then(async () => {
   s.textContent = "Uploading...";
-  const fd = new FormData(); fd.append("lead_id", id); fd.append("doc_token", tok); fd.append("kind", "bank_statement"); fd.append("file", file);
   try {
-   const mine = /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(id);
-   const r = await (mine ? fetch(OURS + "docs?t=" + encodeURIComponent(tok) + "&kind=" + "bank_statement" + "&name=" + encodeURIComponent(file.name), {method:"POST", headers:{"Content-Type":file.type || "application/octet-stream"}, body:file}) : fetch(API + "jenniferDocs", {method:"POST", body:fd}));
+   const r = await fetch(OURS + "docs?t=" + encodeURIComponent(tok) + "&kind=" + "bank_statement" + "&name=" + encodeURIComponent(file.name), {method:"POST", headers:{"Content-Type":file.type || "application/octet-stream"}, body:file});
    const d = await r.json().catch(() => ({}));
    if (r.ok && d.ok){ s.textContent = "Received \u2713"; s.className = "ok"; $("done").classList.add("show"); }
    else { s.textContent = r.status === 403 ? "Link not valid. Please WhatsApp us." : ((d && d.error) || "Didn't go through. Try again."); s.className = "bad"; }
