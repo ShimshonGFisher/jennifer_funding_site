@@ -228,6 +228,9 @@ input.bad,select.bad{border-color:#A33A2A;background:#FFF6F4}
 .done p{color:#4A5B70}.done h2{font-size:26px}
 @media(max-width:600px){.row,.row3{grid-template-columns:minmax(0,1fr)}.prog li{font-size:12px}}
 
+.safe{display:flex;gap:12px;align-items:flex-start;background:#E8F1EF;color:#172E48;padding:12px 14px;border-radius:10px;text-align:left}
+#upwrap .safe{margin-bottom:14px}.fa-head .safe{margin:0 0 26px}
+.safe svg{width:22px;height:22px;flex:none;color:#176963;margin-top:1px}.safe b{display:block;font-size:15px;line-height:1.4}.safe span{display:block;font-size:14px;line-height:1.5;margin-top:2px}
 </style>
 </head>
 <body>
@@ -241,7 +244,8 @@ input.bad,select.bad{border-color:#A33A2A;background:#FFF6F4}
  <div class="fa-head">
   <p class="kicker">Full application</p>
   <h1>Let's finish your application</h1>
-  <p class="lede">This takes about 5 minutes. Have your EIN and your last 3 to 6 business bank statements handy. Everything you send is stored privately, and only our team can see it.</p>
+  <p class="lede">This takes about 5 minutes. Have your EIN and your last 3 to 6 business bank statements handy. Only our team can see what you send.</p>
+  <div class="safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg><div><b>Secure application</b><span>Your answers are encrypted on the way to us. Your signed application and bank statements are stored encrypted.</span></div></div>
  </div>
  <ol class="prog" id="prog" aria-label="Steps">
   <li class="on">Business</li><li>You</li><li>Statements</li><li>Sign</li>
@@ -286,7 +290,7 @@ input.bad,select.bad{border-color:#A33A2A;background:#FFF6F4}
     <label>Cell phone<input id="cell_phone" type="tel" inputmode="tel" autocomplete="tel" required></label>
     <label>Personal email<input id="personal_email" type="email" autocomplete="email" required></label>
    </div>
-   <p class="form-note">Your SSN is only used to review your application. It's stored privately and never shown on this site.</p>
+   <p class="form-note">Your SSN is only used to review your application. The full number is kept only in your encrypted application file.</p>
   </section>
 
   <section class="pane" data-step="3" aria-labelledby="h3s">
@@ -296,6 +300,7 @@ input.bad,select.bad{border-color:#A33A2A;background:#FFF6F4}
     <label class="pick"><input type="radio" name="statements_now" value="no"> No, I'll send them later</label>
    </fieldset>
    <div id="upwrap" hidden>
+    <div class="safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg><div><b>Secure upload portal</b><span>Your files are encrypted on the way to us and encrypted again when we store them. Only our team can open them.</span></div></div>
     <label class="drop" id="drop"><input id="files" type="file" multiple accept=".pdf,image/*"><b>Please upload the last 3 to 6 statements</b><span>Drag and drop here, or tap to choose. PDF or photos, 20 MB each.</span><ul class="flist" id="flist"></ul></label>
    </div>
    <p class="form-note" id="later-note" hidden>No problem. You can WhatsApp them to us at +1 (917) 682-5285 whenever you're ready.</p>
